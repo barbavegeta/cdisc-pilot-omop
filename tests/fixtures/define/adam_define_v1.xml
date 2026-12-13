@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Hand-written test fixture in the Define-XML 1.0 + draft analysis-results layout; not CDISC data. -->
+<ODM xmlns="http://www.cdisc.org/ns/odm/v1.2" xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:def="http://www.cdisc.org/ns/def/v1.0" xmlns:adamref="http://www.cdisc.org/ns/ADaMRes/DRAFT"
+     FileOID="TOY" ODMVersion="1.2" FileType="Snapshot" CreationDateTime="2020-01-02T00:00:00">
+<Study OID="TOY01">
+  <GlobalVariables><StudyName>TOY01</StudyName><StudyDescription>toy</StudyDescription>
+    <ProtocolName>TOY01</ProtocolName></GlobalVariables>
+  <MetaDataVersion OID="MDV.TOY.ADAM" Name="toy" def:DefineVersion="1.0.0" def:StandardName="CDISC ADaM"
+                   def:StandardVersion="2.1">
+    <def:leaf ID="T1" xlink:href="csr.pdf#page=4"><def:title>Table 1</def:title></def:leaf>
+    <def:leaf ID="SAP9" xlink:href="sap.pdf#page=9"><def:title>SAP 9</def:title></def:leaf>
+    <ItemGroupDef OID="ADQS" Name="ADQS" Repeating="Yes" IsReferenceData="No" Purpose="Analysis"
+                  def:Label="Score Analysis" def:Structure="one record per subject per parameter per analysis visit"
+                  def:DomainKeys="USUBJID, PARAMCD, AVISIT" def:Class="BDS" Comment=" ">
+      <ItemRef ItemOID="ADQS.USUBJID" OrderNumber="1" Mandatory="No"/>
+      <ItemRef ItemOID="ADQS.PARAMCD" OrderNumber="2" Mandatory="No"/>
+      <ItemRef ItemOID="ADQS.CHG" OrderNumber="3" Mandatory="No"/>
+    </ItemGroupDef>
+    <ItemDef OID="ADQS.USUBJID" Name="USUBJID" DataType="text" Length="11" Origin="Predecessor"
+             Comment="DM.USUBJID" def:Label="Unique Subject Identifier"/>
+    <ItemDef OID="ADQS.PARAMCD" Name="PARAMCD" DataType="text" Length="8" Origin="Derived" def:Label="Parameter Code">
+      <CodeListRef CodeListOID="PARAMCD_ADQS"/>
+    </ItemDef>
+    <ItemDef OID="ADQS.CHG" Name="CHG" DataType="float" Length="8" Origin="Derived" Comment="AVAL - BASE"
+             def:Label="Change from Baseline"/>
+    <CodeList OID="PARAMCD_ADQS" Name="PARAMCD_ADQS" DataType="text">
+      <CodeListItem CodedValue="TOT"><Decode><TranslatedText xml:lang="en">Total score</TranslatedText></Decode></CodeListItem>
+    </CodeList>
+    <adamref:AnalysisResultDisplays>
+      <adamref:ResultDisplay DisplayIdentifier="Table_1" OID="Table_1" DisplayLabel="Primary endpoint" leafID="T1">
+        <adamref:ParameterList><adamref:Parameter ParamCD="TOT" Param="Total score"/></adamref:ParameterList>
+        <adamref:AnalysisResults OID="Table_1.R.1" Reason="pre-specified in SAP">
+          <adamref:AnalysisVariable ItemOID="ADQS.CHG"/>
+          <adamref:AnalysisDataset>
+            <ItemGroupRef ItemGroupOID="ADQS" Mandatory="No"/>
+            <adamref:SelectionCriteria>
+              <def:ComputationMethod OID="Table_1.R.1.SC1" Name="SC1">[ PARAMCD="TOT" ]</def:ComputationMethod>
+            </adamref:SelectionCriteria>
+          </adamref:AnalysisDataset>
+          <adamref:Documentation leafID="SAP9"><TranslatedText xml:lang="en">ANCOVA of
+            change from baseline</TranslatedText></adamref:Documentation>
+          <adamref:ProgrammingCode>
+            <def:ComputationMethod OID="Table_1.R.1">proc glm; run;</def:ComputationMethod>
+          </adamref:ProgrammingCode>
+        </adamref:AnalysisResults>
+      </adamref:ResultDisplay>
+    </adamref:AnalysisResultDisplays>
+  </MetaDataVersion>
+</Study>
+</ODM>

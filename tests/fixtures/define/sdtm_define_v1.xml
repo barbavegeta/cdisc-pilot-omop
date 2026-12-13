@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test fixture in the Define-XML 1.0 layout; not CDISC data. -->
+<ODM xmlns="http://www.cdisc.org/ns/odm/v1.2" xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:def="http://www.cdisc.org/ns/def/v1.0" FileOID="TOY" ODMVersion="1.2" FileType="Snapshot"
+     CreationDateTime="2020-01-01T00:00:00">
+<Study OID="TOY01">
+  <GlobalVariables><StudyName>TOY01</StudyName><StudyDescription>toy</StudyDescription>
+    <ProtocolName>TOY01</ProtocolName></GlobalVariables>
+  <MetaDataVersion OID="MDV.TOY" Name="toy" def:DefineVersion="1.0.0" def:StandardName="CDISC SDTM"
+                   def:StandardVersion="3.1.2">
+    <def:leaf ID="crf" xlink:href="blankcrf.pdf"><def:title>Annotated CRF</def:title></def:leaf>
+    <def:leaf ID="Location.DM" xlink:href="dm.xpt"><def:title>dm.xpt </def:title></def:leaf>
+    <def:leaf ID="Location.VS" xlink:href="vs.xpt"><def:title>vs.xpt</def:title></def:leaf>
+    <def:ComputationMethod OID="CM.DY">  --DTC minus RFSTDTC,
+      plus 1 if on or after </def:ComputationMethod>
+    <ItemGroupDef OID="DM" Name="DM" Repeating="No" IsReferenceData="No" Purpose="Tabulation"
+                  def:Label="Demographics" def:Structure="One record per subject"
+                  def:DomainKeys="STUDYID, USUBJID" def:Class="Special Purpose" def:ArchiveLocationID="Location.DM">
+      <ItemRef ItemOID="DM.STUDYID" OrderNumber="1" Mandatory="Yes" Role="IDENTIFIER"/>
+      <ItemRef ItemOID="DM.USUBJID" OrderNumber="2" Mandatory="Yes" Role="IDENTIFIER"/>
+      <ItemRef ItemOID="DM.SEX" OrderNumber="3" Mandatory="Yes" Role="RECORD QUALIFIER"/>
+    </ItemGroupDef>
+    <ItemGroupDef OID="VS" Name="VS" Repeating="Yes" IsReferenceData="No" Purpose="Tabulation"
+                  def:Label="Vital Signs" def:Structure="One record per test per visit per subject"
+                  def:DomainKeys="STUDYID, USUBJID, VSTESTCD, VISITNUM" def:Class="Findings"
+                  def:ArchiveLocationID="Location.VS">
+      <ItemRef ItemOID="VS.USUBJID" OrderNumber="1" Mandatory="Yes" Role="IDENTIFIER"/>
+      <ItemRef ItemOID="VS.VSTESTCD" OrderNumber="2" Mandatory="Yes" Role="TOPIC"/>
+      <ItemRef ItemOID="VS.VSDY" OrderNumber="3" Mandatory="No" Role="TIMING"/>
+      <ItemRef ItemOID="VS.VSDECOD" OrderNumber="4" Mandatory="No" Role="SYNONYM QUALIFIER"/>
+    </ItemGroupDef>
+    <ItemDef OID="DM.STUDYID" Name="STUDYID" DataType="text" Length="12" Origin="CRF" def:Label="Study Identifier"/>
+    <ItemDef OID="DM.USUBJID" Name="USUBJID" DataType="text" Length="11" Origin="Derived" Comment=" "
+             def:Label="Unique Subject Identifier"/>
+    <ItemDef OID="DM.SEX" Name="SEX" DataType="text" Length="1" Origin="CRF Page 5" def:Label="Sex">
+      <CodeListRef CodeListOID="SEX"/>
+    </ItemDef>
+    <ItemDef OID="VS.USUBJID" Name="USUBJID" DataType="text" Length="11" Origin="Derived" def:Label="Unique Subject Identifier"/>
+    <ItemDef OID="VS.VSTESTCD" Name="VSTESTCD" DataType="text" Length="8" Origin="CRF" def:Label="Test Short Name">
+      <def:ValueListRef ValueListOID="VL.VS.VSTESTCD"/>
+    </ItemDef>
+    <ItemDef OID="VS.VSDY" Name="VSDY" DataType="integer" Length="8" Origin="Derived"
+             def:Label="Study Day" def:ComputationMethodOID="CM.DY"/>
+    <ItemDef OID="VS.VSDECOD" Name="VSDECOD" DataType="text" Length="40" Origin="Assigned" def:Label="Dictionary term">
+      <CodeListRef CodeListOID="AEDICT"/>
+    </ItemDef>
+    <ItemDef OID="VS.VSTESTCD.SYSBP" Name="SYSBP" DataType="integer" Length="8" Origin="CRF Page 7"
+             def:Label="Systolic Blood Pressure"/>
+    <ItemDef OID="VS.VSTESTCD.DIABP" Name="DIABP" DataType="integer" Length="8" Origin="CRF Page 7"
+             def:Label="Diastolic Blood Pressure" SignificantDigits="0" def:DisplayFormat="3."/>
+    <CodeList OID="SEX" Name="SEX" DataType="text">
+      <CodeListItem CodedValue="F" def:Rank="1"><Decode><TranslatedText xml:lang="en">Female</TranslatedText></Decode></CodeListItem>
+      <CodeListItem CodedValue="M&#160;" def:Rank="2"><Decode><TranslatedText xml:lang="en">Male</TranslatedText></Decode></CodeListItem>
+    </CodeList>
+    <CodeList OID="AEDICT" Name="ADVERSE EVENT DICTIONARY" DataType="text">
+      <ExternalCodeList Dictionary="MEDDRA" Version="8.0"/>
+    </CodeList>
+    <def:ValueListDef OID="VL.VS.VSTESTCD">
+      <ItemRef ItemOID="VS.VSTESTCD.SYSBP" OrderNumber="1" Mandatory="No"/>
+      <ItemRef ItemOID="VS.VSTESTCD.DIABP" OrderNumber="2" Mandatory="No"/>
+    </def:ValueListDef>
+  </MetaDataVersion>
+</Study>
+</ODM>
