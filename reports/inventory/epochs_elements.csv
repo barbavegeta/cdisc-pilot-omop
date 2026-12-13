@@ -1,0 +1,9 @@
+ARMCD,ARM,TAETORD,EPOCH,ETCD,ELEMENT,TABRANCH,TESTRL,TEDUR,subjects_in_SE
+Pbo,Placebo,1.0,Screening,SCRN,Screen,Randomized to Placebo,Informed consent,,306
+Pbo,Placebo,2.0,Treatment,PBO,Placebo,,Administration of first dose,P26W,86
+Xan_Hi,Xanomeline High Dose,1.0,Screening,SCRN,Screen,Randomized to High Dose,Informed consent,,306
+Xan_Hi,Xanomeline High Dose,2.0,Treatment,HIS,High_Start,,Administration of first dose,P2W,84
+Xan_Hi,Xanomeline High Dose,3.0,Treatment,HIM,High_Middle,,Administration of first dose (from patches supplied at Visit 4),P22W,74
+Xan_Hi,Xanomeline High Dose,4.0,Treatment,HIE,High_End,,Administration of first dose (from patches supplied at Visit 12),P2W,28
+Xan_Lo,Xanomeline Low Dose,1.0,Screening,SCRN,Screen,Randomized to Low Dose,Informed consent,,306
+Xan_Lo,Xanomeline Low Dose,2.0,Treatment,LO,Low,,Administration of first dose,P26W,84

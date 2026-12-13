@@ -1,0 +1,6 @@
+kind,folder,n_files,files
+adam,updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets,12,"adae.xpt, adlbc.xpt, adlbh.xpt, adlbhy.xpt, adqsadas.xpt, adqscibc.xpt, adqsnpix.xpt, adsl.xpt, adtte.xpt, advs.xpt, dataguide.pdf, define.xml"
+adam,updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/programs,2,"adae.sas, at14-5-02.sas"
+docs,(root),3,"CDISC.Pilot Project Data.Website Disclaimer.v1.pdf, README.md, sdtmadampilotprojectreport.pdf"
+docs,updated-pilot-submission-package/900172/m5/53-clin-stud-rep/535-rep-effic-safety-stud/5351-stud-rep-contr/cdiscpilot01,1,cdiscpilot01.pdf
+sdtm,updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm,24,"ae.xpt, blankcrf.pdf, cm.xpt, define.xml, dm.xpt, ds.xpt, ex.xpt, lb.xpt, mh.xpt, qs.xpt, relrec.xpt, sc.xpt, se.xpt, suppae.xpt, suppdm.xpt, suppds.xpt, supplb.xpt, sv.xpt, ta.xpt, te.xpt, ti.xpt, ts.xpt, tv.xpt, vs.xpt"

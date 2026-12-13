@@ -1,0 +1,33 @@
+standard,dataset,record_level,define_keys,define_keys_duplicate_rows,identifiers,topic_variable,timing_variables,usubjid_seq_duplicate_rows,n_visitnum,n_paramcd,n_avisit,derived_rows_dtype,baseline_rows_ablfl,analysis_rows_anl01fl,source_seq_variable
+SDTM,TA,One record per planned Element per Arm,"STUDYID, ARMCD, TAETORD",0.0,"STUDYID, DOMAIN",ARMCD,EPOCH,,,,,,,,
+SDTM,TE,One record per planned Element,"STUDYID, ETCD",0.0,"STUDYID, DOMAIN",ETCD,TEDUR,,,,,,,,
+SDTM,TI,One record per I/E criterion,"STUDYID, IETESTCD",0.0,"STUDYID, DOMAIN",IETESTCD,,,,,,,,,
+SDTM,TS,One record per trial summary parameter value,"STUDYID, TSPARMCD, TSSEQ",0.0,"STUDYID, DOMAIN, TSSEQ",TSPARMCD,,,,,,,,,
+SDTM,TV,One record per planned Visit per Arm,"STUDYID, VISITNUM",0.0,"STUDYID, DOMAIN, VISITNUM",VISITNUM,VISITDY,,21.0,,,,,,
+SDTM,DM,One record per subject,"STUDYID, USUBJID",0.0,"STUDYID, DOMAIN, USUBJID",SUBJID,"DMDTC, DMDY",,,,,,,,
+SDTM,SE,One record per actual Element per subject,"STUDYID, USUBJID, ETCD",0.0,"STUDYID, DOMAIN, USUBJID, SESEQ",ETCD,"SESTDTC, SEENDTC",0.0,,,,,,,
+SDTM,SV,One record per actual visit per subject,"STUDYID, USUBJID, VISITNUM",1.0,"STUDYID, DOMAIN, USUBJID, VISITNUM",VISITNUM,"VISITDY, SVSTDTC, SVENDTC",,36.0,,,,,,
+SDTM,CM,One record per recorded medication occurrence or constant-dosing interval per subject,"STUDYID, USUBJID, CMTRT, CMSTDTC",6429.0,"STUDYID, DOMAIN, USUBJID, VISITNUM, CMSEQ",CMTRT,"VISITNUM, VISIT, VISITDY, CMDTC, CMSTDTC, CMENDTC, CMSTDY, CMENDY",0.0,15.0,,,,,,
+SDTM,EX,One record per constant dosing interval per subject,"STUDYID, USUBJID, EXTRT, EXSTDTC",0.0,"STUDYID, DOMAIN, USUBJID, VISITNUM, EXSEQ",EXTRT,"VISITNUM, VISIT, VISITDY, EXSTDTC, EXENDTC, EXSTDY, EXENDY",0.0,3.0,,,,,,
+SDTM,AE,One record per adverse event per subject,"STUDYID, USUBJID, AETERM, AESTDTC, AESEQ",0.0,"STUDYID, DOMAIN, USUBJID, AESEQ",AETERM,"AEDTC, AESTDTC, AEENDTC, AESTDY, AEENDY",0.0,,,,,,,
+SDTM,DS,One record per disposition status or protocol milestone per subject,"STUDYID, USUBJID, DSDECOD, DSSTDTC",0.0,"STUDYID, DOMAIN, USUBJID, VISITNUM, DSSEQ",DSTERM,"VISITNUM, VISIT, DSDTC, DSSTDTC, DSSTDY",0.0,18.0,,,,,,
+SDTM,MH,One record per medical history event per subject,"STUDYID, USUBJID, MHTERM, MHSTDTC",1.0,"STUDYID, DOMAIN, USUBJID, VISITNUM, MHSEQ",MHTERM,"VISITNUM, VISIT, VISITDY, MHDTC, MHSTDTC, MHDY",0.0,1.0,,,,,,
+SDTM,LB,One record per analyte per planned time point number per time point reference per visit per subject,"STUDYID, USUBJID, LBTESTCD, VISITNUM",0.0,"STUDYID, DOMAIN, USUBJID, VISITNUM, LBSEQ",LBTESTCD,"VISITNUM, VISIT, VISITDY, LBDTC, LBDY",0.0,27.0,,,,,,
+SDTM,QS,One record per questionnaire per question per time point per visit per subject,"STUDYID, USUBJID, QSTESTCD, VISITNUM",0.0,"STUDYID, DOMAIN, USUBJID, VISITNUM, QSSEQ",QSTESTCD,"VISITNUM, VISIT, VISITDY, QSDTC, QSDY",0.0,17.0,,,,,,
+SDTM,SC,One record per characteristic per subject,"STUDYID, USUBJID, SCTESTCD",0.0,"STUDYID, DOMAIN, USUBJID, SCSEQ",SCTESTCD,"SCDTC, SCDY",0.0,,,,,,,
+SDTM,VS,One record per vital sign measurement per time point per visit per subject,"STUDYID, USUBJID, VSTESTCD, VISITNUM, VSTPTNUM",0.0,"STUDYID, DOMAIN, USUBJID, VISITNUM, VSSEQ",VSTESTCD,"VISITNUM, VISIT, VISITDY, VSDTC, VSDY, VSTPT, VSTPTNUM, VSELTM, VSTPTREF",0.0,16.0,,,,,,
+SDTM,RELREC,"One record per related record, group of records or datasets","STUDYID, RDOMAIN, USUBJID, IDVAR, IDVARVAL, RELID, RELTYPE",0.0,"STUDYID, RDOMAIN, USUBJID",RELID,,,,,,,,,
+SDTM,SUPPAE,"One record per IDVAR, IDVARVAL, and QNAM value per subject","STUDYID, RDOMAIN, USUBJID, IDVAR, IDVARVAL, QNAM",0.0,"STUDYID, RDOMAIN, USUBJID",QNAM,,,,,,,,,
+SDTM,SUPPDM,"One record per IDVAR, IDVARVAL, and QNAM value per subject","STUDYID, RDOMAIN, USUBJID, IDVAR, IDVARVAL, QNAM",0.0,"STUDYID, RDOMAIN, USUBJID",QNAM,,,,,,,,,
+SDTM,SUPPDS,"One record per IDVAR, IDVARVAL, and QNAM value per subject","STUDYID, RDOMAIN, USUBJID, IDVAR, IDVARVAL, QNAM",0.0,"STUDYID, RDOMAIN, USUBJID",QNAM,,,,,,,,,
+SDTM,SUPPLB,"One record per IDVAR, IDVARVAL, and QNAM value per subject","STUDYID, RDOMAIN, USUBJID, IDVAR, IDVARVAL, QNAM",0.0,"STUDYID, RDOMAIN, USUBJID",QNAM,,,,,,,,,
+ADAM,ADSL,one record per subject,USUBJID,0.0,,,,,,,,,,,
+ADAM,ADAE,one record per subject per adverse event,"USUBJID, AETERM, ASTDT, AESEQ",0.0,,,,,,,,,,,AESEQ
+ADAM,ADLBC,one record per subject per parameter per analysis visit,"USUBJID, PARAMCD, AVISIT, LBSEQ",0.0,,,,,,36.0,12.0,,4527.0,10947.0,LBSEQ
+ADAM,ADLBH,one record per subject per parameter per analysis visit,"USUBJID, PARAMCD, AVISIT, LBSEQ",0.0,,,,,,34.0,12.0,,2982.0,7291.0,LBSEQ
+ADAM,ADLBHY,one record per subject per parameter per analysis visit,"USUBJID, PARAMCD, AVISIT, LBSEQ",,,,,,,6.0,9.0,,1512.0,,
+ADAM,ADQSADAS,one record per subject per parameter per analysis visit per analysis date,"USUBJID, PARAMCD, AVISIT, ADT",0.0,,,,,,15.0,4.0,LOCF 241,3807.0,12103.0,QSSEQ
+ADAM,ADQSCIBC,one record per subject per parameter per analysis visit per analysis date,"USUBJID, PARAMCD, AVISIT, ADT",0.0,,,,,,1.0,3.0,LOCF 168,,705.0,QSSEQ
+ADAM,ADQSNPIX,one record per subject per parameter per analysis visit per analysis date,"USUBJID, PARAMCD, AVISIT, ADT",26.0,,,,,,14.0,15.0,AVERAGE 468,3555.0,30153.0,QSSEQ
+ADAM,ADTTE,one record per subject per parameter,"USUBJID, PARAMCD",0.0,,,,,,1.0,,,,,SRCSEQ
+ADAM,ADVS,one record per subject per parameter per analysis visit per analysis timepoint,"USUBJID, PARAMCD, AVISIT, ATPT",6812.0,,,,,,6.0,12.0,,2783.0,22279.0,VSSEQ

@@ -1,0 +1,8 @@
+display_id,result_oid,dataset,where,variable,value,criteria
+Table_14-3.01,Table_14-3.01.R.1,ADQSADAS,selection criteria,PARAMCD,ATOT,"[ EFFFL=""Y"" and ANL01FL=""Y"" and AVISIT=""Week 24"" and PARAMCD=""ATOT"" ]"
+Table_14-3.01,Table_14-3.01.R.2,ADQSADAS,selection criteria,PARAMCD,ATOT,"[ EFFFL=""Y"" and ANL01FL=""Y"" and AVISIT=""Week 24"" and PARAMCD=""ATOT"" ]"
+Table_14-6.01,Table_14-6.01.R.1,"ADLBC, ADLBH, ADSL",parameter list,PARAMCD,POLICHR,
+Table_14-6.02,Table_14-6.02.R.1,"ADLBC, ADLBH, ADSL",parameter list,PARAMCD,POLICHR,
+Table_14-6.03,Table_14-6.03.R.1,"ADLBC, ADLBH, ADSL",parameter list,PARAMCD,_POLICHR,
+Table_14-6.04,Table_14-6.04.R.1,"ADLBC, ADLBH, ADSL",parameter list,PARAMCD,POLICHR,
+Table_14-6.05,Table_14-6.05.R.1,"ADLBC, ADLBH, ADSL",parameter list,PARAMCD,POLICHR,
