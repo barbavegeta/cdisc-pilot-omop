@@ -51,6 +51,9 @@ def test_value_level_links_to_parent(sdtm):
     vl = sdtm.value_level
     assert list(vl.value) == ["SYSBP", "DIABP"]
     assert set(vl.parent_item_oid) == {"VS.VSTESTCD"}
+    # the list id survives (the leaf items' own empty value_list_oid must not overwrite it)
+    assert set(vl.value_list_oid) == {"VL.VS.VSTESTCD"}
+    assert vl.nested_value_list_oid.isna().all()
     assert vl.set_index("value").loc["DIABP", "display_format"] == "3."
 
 

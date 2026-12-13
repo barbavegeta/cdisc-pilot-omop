@@ -186,6 +186,9 @@ def parse_define(path: Path) -> DefineDictionary:
             rec = item_defs.get(ref.get("ItemOID"))
             if rec is None:
                 raise ValueError(f"{path}: value list {vl_oid} item {ref.get('ItemOID')} has no ItemDef")
+            # the item's own fields first, so that its (usually empty) value_list_oid cannot overwrite the
+            # list it belongs to; a nested list it points at is kept as nested_value_list_oid
+            item = {k: v for k, v in rec.items() if k not in ("name", "value_list_oid")}
             vl_rows.append(
                 {
                     "value_list_oid": vl_oid,
@@ -193,7 +196,8 @@ def parse_define(path: Path) -> DefineDictionary:
                     "parent_name": parent_rec.get("name"),
                     "order": _int(ref.get("OrderNumber")),
                     "value": rec["name"],
-                    **{k: v for k, v in rec.items() if k != "name"},
+                    **item,
+                    "nested_value_list_oid": rec["value_list_oid"],
                 }
             )
     value_level = pd.DataFrame(vl_rows)
