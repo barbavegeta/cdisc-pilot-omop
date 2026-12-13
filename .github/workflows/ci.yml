@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.10"
+
+      - name: Python environment (locked)
+        run: |
+          uv python install 3.12.16
+          uv sync --locked
+
+      - name: Unit tests (fixtures only; no CDISC data in CI)
+        run: uv run pytest

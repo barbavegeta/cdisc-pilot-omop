@@ -1,0 +1,19 @@
+# CDISC pilot data (Terms of Use: never committed; 'cdisc-omop fetch' downloads it) and anything derived
+# from it at record level
+/data/
+# local assistant notes (machine paths, working rules)
+CLAUDE.md
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+# R
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+renv/staging/

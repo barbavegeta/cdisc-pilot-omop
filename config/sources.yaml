@@ -1,0 +1,181 @@
+# Raw inputs: CDISC SDTM/ADaM Pilot Project (CDISCPILOT01), pinned to one commit.
+# Source: https://github.com/cdisc-org/sdtm-adam-pilot-project (c) CDISC. Terms of Use, not an open
+# licence: redistribution requires attribution to CDISC and may not be for a fee. Data are downloaded by
+# 'cdisc-omop fetch' into data/raw/ and never committed. Each file is verified against its git blob SHA-1
+# and size at the pinned commit. Dataset-JSON copies, HTML/XSL renderings of define.xml are not fetched,
+# nor reference-ranges/lab1_0_1refrangesampledata.xpt, which in the repository is an HTML '404 Not Found'
+# page saved under an .xpt name, not a SAS transport file.
+repository: cdisc-org/sdtm-adam-pilot-project
+commit: 667511d4b183871d74392ba691c935c38d431d39
+commit_date: "2024-12-20"
+url_template: "https://raw.githubusercontent.com/{repository}/{commit}/{path}"
+dest_root: data/raw
+files:
+  - dest: adam/adae.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/adae.xpt"
+    size: 713600
+    git_blob_sha1: 95129e67e73963d182bf2c5fef46e49898edfee0
+  - dest: adam/adlbc.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/adlbc.xpt"
+    size: 34242960
+    git_blob_sha1: 7c6061f0eea450f671c0632434c111326b028fde
+  - dest: adam/adlbh.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/adlbh.xpt"
+    size: 23025920
+    git_blob_sha1: a7cbba0389c4e5055fc6194d72cfc27724b6ddd9
+  - dest: adam/adlbhy.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/adlbhy.xpt"
+    size: 4675280
+    git_blob_sha1: 546e5354599c15c15a566012bb909f4d3a497226
+  - dest: adam/adqsadas.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/adqsadas.xpt"
+    size: 5178480
+    git_blob_sha1: 76a3cb59e2cb3e7ba35803fd44f469131f56ccc5
+  - dest: adam/adqscibc.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/adqscibc.xpt"
+    size: 290480
+    git_blob_sha1: 4c5aa553ca7b4141f7c7748d0d7b3fb6bd4d3d3a
+  - dest: adam/adqsnpix.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/adqsnpix.xpt"
+    size: 13147600
+    git_blob_sha1: 12dbd8c03ea5675f0a924b7a37cb19b3fd169405
+  - dest: adam/adsl.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/adsl.xpt"
+    size: 114640
+    git_blob_sha1: 56e04ac80dab0d9bca3b48296a2c1eac654ccfb3
+  - dest: adam/adtte.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/adtte.xpt"
+    size: 91840
+    git_blob_sha1: b813b60fe70fd50e0af4b8fa54a8695e772a48b8
+  - dest: adam/advs.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/advs.xpt"
+    size: 13632480
+    git_blob_sha1: 59641d0a8939f4026086106dcfba245cbb8986f7
+  - dest: adam/dataguide.pdf
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/dataguide.pdf"
+    size: 92311
+    git_blob_sha1: 05e2c18419b55555428c2f1ede133aaeb51ca04a
+  - dest: adam/define.xml
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets/define.xml"
+    size: 587336
+    git_blob_sha1: 2f9385e5dabaa4c5fb27c0ffefd86eb1711a2a48
+  - dest: adam/programs/adae.sas
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/programs/adae.sas"
+    size: 5794
+    git_blob_sha1: 25c958b795145982c90ca6afaf270f1907ae8553
+  - dest: adam/programs/at14-5-02.sas
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/programs/at14-5-02.sas"
+    size: 6128
+    git_blob_sha1: 3428fdf109b41763ad440097e8a6e46e9d2df4d3
+  - dest: docs/cdisc_terms_of_use_README.md
+    path: "README.md"
+    size: 2934
+    git_blob_sha1: f500d519ba3c90dbdbfcd99cdb45f2b643f77169
+  - dest: docs/cdisc_website_disclaimer_v1.pdf
+    path: "CDISC.Pilot Project Data.Website Disclaimer.v1.pdf"
+    size: 393534
+    git_blob_sha1: cf25bb5bab7eccad1759b2264dae63a8351e3920
+  - dest: docs/csr_cdiscpilot01.pdf
+    path: "updated-pilot-submission-package/900172/m5/53-clin-stud-rep/535-rep-effic-safety-stud/5351-stud-rep-contr/cdiscpilot01/cdiscpilot01.pdf"
+    size: 5985424
+    git_blob_sha1: d422d1e531a48bab0a0a55bff1224f9d55242652
+  - dest: docs/sdtmadampilotprojectreport.pdf
+    path: "sdtmadampilotprojectreport.pdf"
+    size: 1685378
+    git_blob_sha1: 922cbb93fdacdc3e501b7e7aa0c37d41f7fbeaec
+  - dest: sdtm/ae.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/ae.xpt"
+    size: 1495680
+    git_blob_sha1: d19dd43e06a64c93da3b4fcbfec4949fc97a8404
+  - dest: sdtm/blankcrf.pdf
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/blankcrf.pdf"
+    size: 2119938
+    git_blob_sha1: 84f56998fcf85e91185b9dc739764c93c7ca0aa3
+  - dest: sdtm/cm.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/cm.xpt"
+    size: 3758720
+    git_blob_sha1: 37bb289b965a1d47537b3d4de95e8ab0ca009d87
+  - dest: sdtm/define.xml
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/define.xml"
+    size: 253070
+    git_blob_sha1: 8a47ad75925cdff4138ebabb3ccdffb861715402
+  - dest: sdtm/dm.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/dm.xpt"
+    size: 110800
+    git_blob_sha1: dda76664a1c139270e1545856c45402aacb5193b
+  - dest: sdtm/ds.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/ds.xpt"
+    size: 146800
+    git_blob_sha1: 4414d9de202635efbc17eeae4eb4ed4a5bf50dec
+  - dest: sdtm/ex.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/ex.xpt"
+    size: 87120
+    git_blob_sha1: 70d197c7bbaf808159f310206dae8e80884f4980
+  - dest: sdtm/lb.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/lb.xpt"
+    size: 34262560
+    git_blob_sha1: 14617b73f4b376f589f79c65d0954ed386fdcdad
+  - dest: sdtm/mh.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/mh.xpt"
+    size: 1586960
+    git_blob_sha1: 2782c39270f67faed871e69a62b945a7c2dbe0d0
+  - dest: sdtm/qs.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/qs.xpt"
+    size: 33849760
+    git_blob_sha1: dea1890e966a710a52d0aa47e1a5d42485d40d0b
+  - dest: sdtm/relrec.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/relrec.xpt"
+    size: 110160
+    git_blob_sha1: ba407fa730fd4b891f03a9e3b49cc73b93c2e937
+  - dest: sdtm/sc.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/sc.xpt"
+    size: 30160
+    git_blob_sha1: fce04af2d2868100d52393674f5643d28eba3829
+  - dest: sdtm/se.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/se.xpt"
+    size: 493120
+    git_blob_sha1: 98b19a1c9bc1237eebdfcd9da2030cc0e5965797
+  - dest: sdtm/suppae.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/suppae.xpt"
+    size: 1051440
+    git_blob_sha1: 4a4cf384f835346e46074fbfe621d8a757cf968c
+  - dest: sdtm/suppdm.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/suppdm.xpt"
+    size: 1056720
+    git_blob_sha1: 5ee9519c5665e4c9dd39edb7b7d144e3cf5b8092
+  - dest: sdtm/suppds.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/suppds.xpt"
+    size: 4880
+    git_blob_sha1: c3e4aaf516b7ada1a19bfc2030422b022b2f9979
+  - dest: sdtm/supplb.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/supplb.xpt"
+    size: 56741280
+    git_blob_sha1: db71a5f9976b23efb94842ab9e3b3e64528d6020
+  - dest: sdtm/sv.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/sv.xpt"
+    size: 286560
+    git_blob_sha1: 46e06da610507878ee96f094c94b966e892b1f2a
+  - dest: sdtm/ta.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/ta.xpt"
+    size: 10560
+    git_blob_sha1: f4bf88aa3be8c842c63d3935ece39c075818a5c9
+  - dest: sdtm/te.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/te.xpt"
+    size: 8880
+    git_blob_sha1: 36f39a747ecac52e52c136d5b3e54c4a753d85fb
+  - dest: sdtm/ti.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/ti.xpt"
+    size: 9200
+    git_blob_sha1: 124821be124ae5357e14f39ef7c0c3b959e3227b
+  - dest: sdtm/ts.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/ts.xpt"
+    size: 22160
+    git_blob_sha1: 759f8c384b74b00486cc3a6422f9c97ca1ab6811
+  - dest: sdtm/tv.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/tv.xpt"
+    size: 13520
+    git_blob_sha1: 8c0ac5a2a84d5743227115912aedef2bb142847d
+  - dest: sdtm/vs.xpt
+    path: "updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm/vs.xpt"
+    size: 24014960
+    git_blob_sha1: e071e60b83ade51165e3a76657e08aa969b440ce

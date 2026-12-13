@@ -1,0 +1,32 @@
+[project]
+name = "cdisc-omop"
+version = "0.1.0"
+description = "CDISC Pilot 01 SDTM/ADaM to OMOP CDM v5.4, with an audit of what each representation loses"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "lxml==6.2.1",
+    "pandas==3.1.2",
+    "pyreadstat==1.3.8",
+    "pyyaml==6.0.4",
+]
+
+[project.scripts]
+cdisc-omop = "cdisc_omop.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pyreadr==0.5.9",
+]
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cdisc_omop"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
