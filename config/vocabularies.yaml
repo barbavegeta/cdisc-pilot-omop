@@ -1,0 +1,147 @@
+# OMOP vocabularies the CDISC Pilot 01 mapping will need, with licence status and evidence.
+# status: free = downloadable from Athena with a free account; licensed = needs a licence from a third party
+# before Athena releases it; not_in_omop = no OMOP vocabulary exists for it; missing = the vocabulary exists
+# but has no concept for (some of) the source content.
+# source_vars: DATASET.VARIABLE the inventory counts distinct values for (from the SDTM data).
+# Evidence was checked on the date in 'checked'; concept-level facts marked 'confirm in Athena' are re-checked
+# against the downloaded vocabulary tables before the OMOP build.
+checked: "2026-12-13"
+vocabularies:
+  - vocabulary: Gender
+    used_for: person.gender_concept_id
+    source_vars: [DM.SEX]
+    pilot_coding: CDISC CT (SEX)
+    status: free
+    notes: OMOP-generated; F/M map 1:1.
+
+  - vocabulary: Race
+    used_for: person.race_concept_id
+    source_vars: [DM.RACE]
+    pilot_coding: CDISC CT (RACE)
+    status: free
+    notes: OMOP Race (CDC categories); the four pilot values have direct equivalents.
+
+  - vocabulary: Ethnicity
+    used_for: person.ethnicity_concept_id
+    source_vars: [DM.ETHNIC]
+    pilot_coding: CDISC CT (ETHNIC)
+    status: free
+    notes: Hispanic or Latino / Not Hispanic or Latino.
+
+  - vocabulary: Visit
+    used_for: visit_occurrence.visit_concept_id
+    source_vars: [SV.VISIT]
+    pilot_coding: sponsor-defined visit schedule (TV)
+    status: free
+    notes: Every trial visit becomes an outpatient-type visit; the planned-visit identity (VISITNUM/VISIT) has
+      no vocabulary and survives only as visit_source_value.
+
+  - vocabulary: Type Concept
+    used_for: "*_type_concept_id"
+    source_vars: []
+    pilot_coding: n/a
+    status: free
+    notes: Provenance concepts (e.g. case report form, derived value).
+
+  - vocabulary: MedDRA
+    used_for: AE and MH terms as source concepts, mapped via 'Maps to' to SNOMED
+    source_vars: [AE.AEDECOD, AE.AEBODSYS, AE.AELLT, MH.MHDECOD]
+    pilot_coding: MedDRA 8.0 (define.xml ExternalCodeList); the code variables AELLTCD, AEPTCD, AEHLTCD,
+      AEHLGTCD, AEBDSYCD, AESOCCD are present but empty, so only term text is available
+    status: licensed
+    licence_holder: MedDRA MSSO (ICH)
+    notes: Athena shows MedDRA only after proof of an MSSO licence. Free MSSO subscriptions are for
+      organisations (regulators; non-profit or non-commercial organisations such as educational institutions
+      and direct patient care providers), one per organisation; no category covers a private individual.
+      Licensing gap; the AE/MH mapping is designed without MedDRA.
+    evidence:
+      - https://www.meddra.org/subscription/subscription-type
+      - https://admin.ich.org/page/meddra
+      - https://forums.ohdsi.org/t/meddra-is-missing-from-athena/9005
+
+  - vocabulary: SNOMED
+    used_for: condition_occurrence / observation concepts for AE and MH (fallback without MedDRA), routes,
+      qualifiers (severity, seriousness, outcome), disposition events, assessment-scale concepts
+    source_vars: [AE.AEDECOD, MH.MHDECOD, EX.EXROUTE, CM.CMROUTE, DS.DSDECOD]
+    pilot_coding: n/a (target vocabulary)
+    status: free
+    notes: Free in SNOMED International member countries, including the UK. Without MedDRA, PT text must be
+      matched to SNOMED by name and synonym, then reviewed by hand. Assessment scales found in SNOMED CT on
+      tx.fhir.org - ADAS (273269001, score 714360001; not the cognitive subscale (11)), NPI Questionnaire
+      (1231514008; not NPI-X), Hachinski ischemia score (273499007), MMSE (273617000); nothing for CIBIC+ or
+      DAD (confirm in Athena).
+
+  - vocabulary: LOINC
+    used_for: measurement_concept_id for LB, VS and (where they exist) QS instruments
+    source_vars: [LB.LBTESTCD, VS.VSTESTCD, QS.QSCAT]
+    pilot_coding: CDISC CT test codes (LBTESTCD, VSTESTCD); sponsor QSTESTCD; no LBLOINC variable
+    status: free
+    notes: Lab and vital-sign tests need a manual CDISC-to-LOINC map (specimen, property and method are not
+      all recorded). For the questionnaires, a LOINC 2.83 search on tx.fhir.org found the MMSE (72107-6)
+      but no ADAS-Cog, CIBIC+, NPI-X, DAD or Hachinski codes - missing (confirm in Athena).
+
+  - vocabulary: UCUM
+    used_for: unit_concept_id
+    source_vars: [LB.LBSTRESU, VS.VSSTRESU]
+    pilot_coding: CDISC CT UNIT submission values (e.g. GI/L, TI/L, fmol(Fe))
+    status: free
+    notes: CDISC unit strings are not UCUM codes (GI/L -> 10*9/L); a small manual unit map is needed.
+
+  - vocabulary: RxNorm
+    used_for: drug_concept_id for xanomeline (EX) and coded concomitant medications (CM)
+    source_vars: [EX.EXTRT, CM.CMDECOD]
+    pilot_coding: EXTRT free text; CMDECOD = WHODrug preferred name
+    status: free
+    notes: Xanomeline is an RxNorm Ingredient (RXCUI 2694828, active since the November 2024 RxNorm release,
+      added with the oral xanomeline/trospium combination). No transdermal xanomeline product exists in
+      RxNorm, so the patch maps at Ingredient level with route recorded separately (confirm the OMOP
+      concept_id in Athena). Placebo has no RxNorm concept.
+    evidence:
+      - https://rxnav.nlm.nih.gov/REST/rxcui/2694828/historystatus.json
+
+  - vocabulary: RxNorm Extension
+    used_for: drug concepts not in RxNorm (non-US products among verbatim CM terms)
+    source_vars: [CM.CMTRT]
+    pilot_coding: verbatim
+    status: free
+    notes: OMOP-built extension of RxNorm.
+
+  - vocabulary: ATC
+    used_for: classification only (CMCLAS is ATC level-1 text)
+    source_vars: [CM.CMCLAS]
+    pilot_coding: WHODrug ATC level 1 text
+    status: free
+    notes: Classification concepts, not standard; CMCLAS carries only the anatomical main group name.
+
+  - vocabulary: WHODrug
+    used_for: CM coding dictionary
+    source_vars: [CM.CMDECOD]
+    pilot_coding: WHODRUG 200604 (define.xml ExternalCodeList)
+    status: not_in_omop
+    licence_holder: Uppsala Monitoring Centre
+    notes: No WHODrug vocabulary in the OMOP vocabularies (no build folder in OHDSI/Vocabulary-v5.0). UMC
+      subscriptions are organisational and priced; the only no-charge category is national pharmacovigilance
+      centres. The pilot carries WHODrug names but no WHODrug codes, so CM maps by name to RxNorm;
+      most CM records are UNCODED anyway.
+    evidence:
+      - https://who-umc.org/whodrug/subscription/subscription-types/
+      - https://github.com/OHDSI/Vocabulary-v5.0
+
+  - vocabulary: CDISC
+    used_for: source concepts for CDISC controlled terminology values (non-standard; some map to standard)
+    source_vars: [DS.DSDECOD, EX.EXROUTE, EX.EXDOSFRM, AE.AESEV, AE.AEOUT]
+    pilot_coding: CDISC CT submission values; define.xml 1.0 carries no NCI C-codes
+    status: free
+    notes: In OMOP since the v20240830 release (NCI Metathesaurus CDISC source, 29,018 concepts, all
+      non-standard, partial 'Maps to'). The pilot's codelists hold submission values only, so matching is by
+      name, not by C-code. CDISC CT is public via NCI EVS.
+    evidence:
+      - https://github.com/OHDSI/Vocabulary-v5.0/releases/tag/v20240830_1725004358.000000
+
+  - vocabulary: OMOP Extension
+    used_for: OMOP-created concepts where SNOMED/LOINC have none
+    source_vars: []
+    pilot_coding: n/a
+    status: free
+    notes: Not extendable by users; study-specific concepts (arms, epochs, ADaM parameters, CIBIC+, NPI-X
+      items) need local concepts with concept_id above 2,000,000,000.

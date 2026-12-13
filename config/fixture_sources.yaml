@@ -1,0 +1,24 @@
+# Candidate sources for small CI fixtures (the CDISC pilot data themselves are never committed).
+checked: "2026-12-13"
+packages:
+  - package: pharmaversesdtm
+    version: 1.6.0
+    licence: Apache-2.0 (DESCRIPTION 'Apache License (>= 2.0)'; GitHub licence apache-2.0)
+    url: https://github.com/pharmaverse/pharmaversesdtm
+    pilot_derived: [dm, ae, cm, ds, ex, lb, mh, sv, vs, ts, suppae, suppdm, suppds]
+    notes: >-
+      Documented as SDTM datasets "from the CDISC pilot project"; AE and LB are described as updated versions.
+      There is no pilot QS (no ADAS-Cog, CIBIC+ or NPI-X) and no TA, TE, TV or SE, so the ADAS-Cog and
+      trial-design fixtures must be written by hand. Other QS datasets are from other therapeutic areas;
+      qs_metabolic (CoEQ) is restricted to not-for-profit use within pharmaverse and is not used.
+      The Apache licence covers the package; the underlying data originate from CDISC, so fixtures derived
+      from them keep the CDISC attribution.
+  - package: pharmaverseadam
+    version: 1.4.0
+    licence: Apache-2.0 (DESCRIPTION 'Apache License (>= 2)'; GitHub licence apache-2.0)
+    url: https://github.com/pharmaverse/pharmaverseadam
+    pilot_derived: []
+    notes: >-
+      ADaM datasets produced by running the admiral (and extension) templates on pharmaversesdtm, not the
+      official pilot ADaM. Contains adsl, adae, adlb, advs, adcm, admh, adex and others, but no ADAS-Cog
+      dataset. Useful as an independent admiral reference for ADSL/ADAE fixtures, not as the comparison target.
