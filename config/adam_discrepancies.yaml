@@ -1,0 +1,147 @@
+# Step 2: why the admiral re-derivation and the official CDISC Pilot 01 ADaM datasets differ.
+# R/run_step2.R joins `discrepancies` to the comparison results. The run fails if a differing variable has no
+# entry here, or if the number of differing records is not the number recorded here.
+# `departs_from_spec`: which side departs from the written specification (define.xml, SAP, data guide).
+# References: define = adam/define.xml (ADaM 2.1, Define-XML 1.0.0); SAP = statistical analysis plan in the
+# CSR appendix (docs/csr_cdiscpilot01.pdf); guide = adam/dataguide.pdf; adae.sas = adam/programs/adae.sas.
+
+discrepancies:
+  - id: ADSL-1
+    dataset: ADSL
+    variables: [BMIBLGR1]
+    records: 1
+    departs_from_spec: official
+    cause: >-
+      One subject has no baseline weight (no VS WEIGHT at visit 3), so BMIBL is missing. The official ADSL
+      still puts the subject in BMIBLGR1 "<25"; the re-derivation leaves BMIBLGR1 missing. In SAS a missing
+      value compares as smaller than any number, so a test of BMIBL < 25 without a lower bound is true for it.
+    references:
+      - "define ADSL.BMIBLGR1: 'BMIBLGR1=Normal if . < BMIBL <25', which excludes a missing BMIBL"
+
+  - id: ADAE-1
+    dataset: ADAE
+    variables: [ADURN, ADURU]
+    records: 4
+    departs_from_spec: official
+    cause: >-
+      Four adverse events have a partial start date (year and month only, day imputed as 01, ASTDTF = 'D')
+      and a complete end date. The re-derivation computes their duration from the imputed start date; the
+      official ADAE leaves ADURN and ADURU missing, because adae.sas computes the duration in its first DATA
+      step, before the start date is imputed. The define gives the formula with no exception for imputed dates.
+    references:
+      - "define ADAE.ADURN: 'ADURN=AENDT-ASTDT+1'; ADAE.ADURU: 'If ADURN is not missing then ADURU=DAY'"
+      - "define ADAE.ASTDT: a missing day is imputed as '01'"
+      - "adae.sas: ADUR=AENDT-ASTDT+1 is set before the step that imputes ASTDT from a 7-character AESTDTC"
+
+  - id: ADQSADAS-1
+    dataset: ADQSADAS
+    variables: [AVAL, CHG, PCHG, DTYPE]
+    records: 19
+    departs_from_spec: official
+    cause: >-
+      In 19 ADAS-Cog total (ACTOT) records that are not the analysed record of their window (ANL01FL blank,
+      e.g. a Week 12 visit that falls in the Week 8 window behind a visit closer to day 56), the official
+      dataset replaces the observed score with the carried-forward value and sets DTYPE = 'LOCF'. The values
+      were not missing: QS.QSSTRESN for the same QSSEQ holds the observed score, which the re-derivation keeps.
+      These records are not analysed, so the primary analysis is unaffected, but the observed values are lost
+      from the analysis dataset and the records read as imputed.
+    references:
+      - "SAP 8.1: 'Missing postbaseline efficacy values will be imputed using last observation carried forward'"
+      - "define ADQSADAS.DTYPE (ACTOT): 'LOCF denotes that the LOCF imputation method was used to impute the value'"
+      - "guide, ADQSADAS: 'Records where DTYPE=LOCF signify those where AVAL was imputed using the LOCF algorithm'"
+
+  - id: ADQSADAS-2
+    dataset: ADQSADAS
+    variables: [VISIT, VISITNUM, ADT, ADY, AWTDIFF, QSSEQ]
+    records: 33
+    departs_from_spec: official
+    cause: >-
+      33 of the 241 carried-forward (LOCF) records have the same value in both datasets, but a different
+      source record. The official dataset takes VISIT, VISITNUM, ADT, ADY and QSSEQ (and so AWTDIFF) from the
+      latest record in the earlier windows, often a record that was not analysed; the value itself comes from
+      the analysed record. The re-derivation takes both from the analysed record, so QSSEQ points at the QS
+      record the carried value comes from.
+    references:
+      - "guide, ADQSADAS: 'The LOCF algorithm only considered records used for analysis as candidates to carry forward'"
+      - "guide, ADQSADAS: 'Source data can be traced back to the SDTM.QS domain using USUBJID and QSSEQ'"
+      - "SAP 8.2: 'imputation will use the targeted assessments within the windows'"
+
+# Rules the define states loosely or wrongly. Each was implemented as below and gives no difference.
+inferred_rules:
+  - dataset: ADSL
+    variables: [HEIGHTBL, WEIGHTBL, BMIBL, AVGDD, DURDIS]
+    rule: >-
+      Values are stored rounded to 1 decimal with SAS ROUND (halves away from zero; R's round() would give
+      74.2 for 74.25 where the official AVGDD is 74.3). BMIBL is computed from the rounded height and weight.
+    evidence: "define SignificantDigits=1 on these variables; with R round() AVGDD differed in 2 records and BMIBL in 28"
+  - dataset: ADSL
+    variables: [BMIBL]
+    rule: "BMIBL = WEIGHTBL / (HEIGHTBL / 100)^2"
+    evidence: "define writes WEIGHTBL / ((HEIGHTBL*100)**2), which gives values near 0"
+  - dataset: ADSL
+    variables: [DURDIS]
+    rule: "DURDIS = (VISIT1DT - DISONSDT + 1) / (365.25 / 12), rounded to 1 decimal"
+    evidence: >-
+      define only says 'number of months between VISIT1DT and DISONSET'. This rule matches 254 of 254
+      subjects; without the + 1 it matches 174, calendar months 157, days / 30.4 186.
+  - dataset: ADSL
+    variables: [EDUCLVL]
+    rule: "SC.SCSTRESN where SCTESTCD = 'EDLEVEL'"
+    evidence: "define names SCTESTCD=YEARSEDU, which is not in SC; EDLEVEL is the only SC test (254 records)"
+  - dataset: ADSL
+    variables: [DCREASCD]
+    rule: >-
+      DCDECOD in title case with the pilot's labels (e.g. WITHDRAWAL BY SUBJECT -> Withdrew Consent, STUDY
+      TERMINATED BY SPONSOR -> Sponsor Decision); PROTOCOL VIOLATION becomes 'I/E Not Met' when SUPPDS has
+      QNAM = ENTCRIT for the subject.
+    evidence: "define only says 'Grouping of DCDECOD values'; the codelist gives the labels, SUPPDS the split"
+  - dataset: ADSL
+    variables: [VISNUMEN]
+    rule: "DS.VISITNUM of the disposition event, with 13 reported as 12, for every subject"
+    evidence: "define words the rule for DSTERM='PROTCOL COMPLETED' only (sic), but VISNUMEN is filled for all"
+  - dataset: ADSL
+    variables: [COMP8FL, COMP16FL, COMP24FL]
+    rule: "end date read as RFENDT"
+    evidence: "define compares with 'ENDDT', which is not an ADSL variable"
+  - dataset: ADSL
+    variables: [SITEGR1]
+    rule: >-
+      SAP 7.1: sites with fewer than 3 subjects in any planned arm are pooled as '900'; if the pool still has
+      fewer than 3 in an arm, the smallest remaining site is added (the SAP draws one at random, which cannot
+      be reproduced). In the pilot data the first pooling step is enough.
+    evidence: "SAP 7.1; 254 of 254 subjects match"
+  - dataset: ADAE
+    variables: [AOCC01FL]
+    rule: "first treatment-emergent dermatologic event: subset to CQ01NAM = 'DERMATOLOGIC EVENTS'"
+    evidence: "define says 'Subset to CQ01NAM=''' (blank); adae.sas uses CQ01NAM='DERMATOLOGIC EVENTS'"
+  - dataset: ADQSADAS
+    variables: [EFFFL]
+    rule: "ADSL.EFFFL"
+    evidence: "define cites ADSL.FASFL, which does not exist"
+  - dataset: ADQSADAS
+    variables: [AVISIT, AVISITN, AWLO, AWHI, AWTARGET, AWRANGE]
+    rule: "SAP 8.2 windows applied to ADY (day 1 = TRTSDT): Baseline <=1, Week 8 2-84, Week 16 85-140, Week 24 >140"
+    evidence: >-
+      SAP 8.2 defines 'day = visit date - randomization date' (baseline day 0) but its table targets day 1
+      for baseline and starts Week 8 at day 2, which only fits the ADY scale; the ADaM uses AWRANGE '<=1'.
+  - dataset: ADQSADAS
+    variables: [AVAL]
+    rule: "ACTOT is taken from QS (QSDRVFL = Y), not recomputed"
+    evidence: >-
+      QS ACTOT already holds the SAP 14.2 total: all 797 totals with no missing item equal the sum of items
+      1, 2, 4-8 and 11-14, and all 21 with 1 to 3 missing items equal the SAP 14.2 proration
+      (sum x 70 / (70 - maximum score of the missing items), e.g. 36 x 70 / 58 = 43.448276).
+  - dataset: ADQSADAS
+    variables: [PARAM]
+    rule: "QSTEST in title case"
+    evidence: "15 of 15 parameters"
+
+# Specified in the SAP but not applied by the official ADaM; run as a sensitivity check (post_dose argument).
+sensitivity:
+  - id: SAP-15.1
+    rule: >-
+      SAP 15.1: 'efficacy assessments occurring after the last dose of drug will be considered for windowing
+      and for the efficacy analysis if they are collected at visit number 201'. Read strictly, assessments
+      after TRTEDT at other visits are not candidates for the analysed record. The official ADQSADAS uses them
+      (e.g. an early-termination visit a few days after the last dose), and the re-derivation does the same by
+      default.
