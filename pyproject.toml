@@ -18,6 +18,7 @@ cdisc-omop = "cdisc_omop.cli:main"
 dev = [
     "pytest==9.2.0",
     "pyreadr==0.5.9",
+    "pypdf==7.3.1",
 ]
 
 [build-system]
