@@ -2,7 +2,7 @@
 checked: "2026-12-13"
 packages:
   - package: pharmaversesdtm
-    version: 1.6.0
+    version: 1.5.0  # as pinned in renv.lock (Posit Package Manager CRAN snapshot 2026-12-01); 1.6.0 on GitHub
     licence: Apache-2.0 (DESCRIPTION 'Apache License (>= 2.0)'; GitHub licence apache-2.0)
     url: https://github.com/pharmaverse/pharmaversesdtm
     pilot_derived: [dm, ae, cm, ds, ex, lb, mh, sv, vs, ts, suppae, suppdm, suppds]
@@ -12,7 +12,9 @@ packages:
       trial-design fixtures must be written by hand. Other QS datasets are from other therapeutic areas;
       qs_metabolic (CoEQ) is restricted to not-for-profit use within pharmaverse and is not used.
       The Apache licence covers the package; the underlying data originate from CDISC, so fixtures derived
-      from them keep the CDISC attribution.
+      from them keep the CDISC attribution. Used by the R tests (tests/testthat/helper-setup.R): DM, DS,
+      SUPPDS, SV, EX, VS, MH and AE for 2 subjects per arm, the ENTCRIT subjects and 1 screen failure,
+      selected at test time from the installed package, so no data file is committed.
   - package: pharmaverseadam
     version: 1.4.0
     licence: Apache-2.0 (DESCRIPTION 'Apache License (>= 2)'; GitHub licence apache-2.0)
