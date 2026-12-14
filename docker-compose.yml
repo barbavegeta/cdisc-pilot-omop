@@ -1,0 +1,32 @@
+# PostgreSQL for the OMOP build: SDTM as loaded (schema sdtm), Athena vocabularies (vocab), dbt layers
+# (stg, int, cdm, lineage, dq, results, ref). DataQualityDashboard writes JSON under data/derived/dqd.
+services:
+  db:
+    # Pinned by digest (a tag can be re-pushed, a digest cannot): PostgreSQL 17.12.
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    environment:
+      POSTGRES_USER: ${PGUSER:-omop}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-omop_local_only}
+      POSTGRES_DB: ${PGDATABASE:-cdiscpilot}
+    ports:
+      # Bound to localhost only; host port 5434 avoids a Postgres already on 5432 or 5433.
+      - "127.0.0.1:${PGPORT:-5434}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Sized for a laptop WSL VM shared with other work: a hard memory cap, modest buffers.
+    mem_limit: 3g
+    shm_size: 512m
+    command: >
+      postgres
+      -c shared_buffers=512MB
+      -c work_mem=32MB
+      -c maintenance_work_mem=512MB
+      -c max_wal_size=2GB
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pgdata:

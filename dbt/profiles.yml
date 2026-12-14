@@ -1,0 +1,13 @@
+# Connection from the libpq variables in .env (loaded by `cdisc-omop dbt ...`); nothing secret is stored here.
+cdisc_omop:
+  target: default
+  outputs:
+    default:
+      type: postgres
+      host: "{{ env_var('PGHOST') }}"
+      port: "{{ env_var('PGPORT') | as_number }}"
+      user: "{{ env_var('PGUSER') }}"
+      password: "{{ env_var('PGPASSWORD') }}"
+      dbname: "{{ env_var('PGDATABASE') }}"
+      schema: dbt
+      threads: 2

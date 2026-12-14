@@ -1,0 +1,6 @@
+omop_table,sdtm_source,distinct_values,records
+condition_occurrence,AE,242,1191
+drug_exposure,CM,310,7489
+measurement,LB,43,59580
+measurement,QS,135,120931
+observation,MH,486,1818

@@ -8,7 +8,7 @@ OMOP (with its handling), or is dropped with a reason.
 - CDM field list: OHDSI/CommonDataModel tag v5.4.3 (commit 746a15e0fb36a95ba6cc0993737f1273bbad92f2), inst/csv/OMOP_CDMv5.4_Field_Level.csv, git blob SHA-1 fdec16107fba2a45c3ec360ef84c0d837a43998b, Apache-2.0
 - Concepts: 2026-12-14 on the public OHDSI WebAPI (api.ohdsi.org, vocabulary release v5.0 27-FEB-25): every fixed concept is valid with the listed vocabulary and code. The build checks them again against the Athena download in data/vocab/ and stops on any that is missing, invalid or non-standard, except the Domain and Relationship concepts (19, 27, 45754810, 45754811), which are non-standard by design.
 - Custom concepts: vocabulary `CDISCPILOT01`, IDs from 2,000,000,001. Custom concepts are non-standard (standard_concept NULL) and are used only in *_source_concept_id fields (OHDSI CDM conventions, customConcepts.html). Where OMOP has no standard concept the standard field is 0.
-- Result: 226 field mappings into 17 OMOP tables; 313 SDTM variables accounted for; 75 fixed concepts.
+- Result: 225 field mappings into 17 OMOP tables; 313 SDTM variables accounted for; 75 fixed concepts.
 - ADaM datasets are not mapped: the OMOP build reads SDTM only, and step 5 compares analyses run both ways.
 
 ## 1. Decisions (approved 2026-12-14)
@@ -31,7 +31,7 @@ OMOP (with its handling), or is dropped with a reason.
 | C4 | Visits | Records with VISITNUM link to visit_occurrence on (USUBJID, VISITNUM); AE and CM records carry no visit. |
 | C5 | Domain routing | AE, MH and CM terms are mapped by text, because the pilot's MedDRA codes are empty and WHODrug has no OMOP vocabulary. Match: case-insensitive exact match of the term to a standard concept's name or synonym (SNOMED for AE and MH; RxNorm or RxNorm Extension ingredient for CM), then manual review of the rest, recorded in a reviewed crosswalk file. Unmatched terms get concept 0. A record goes to the table of its standard concept's domain (an AE term mapping to an Observation-domain concept goes to observation). |
 | C6 | Linked attributes | Attributes with no field of their own (AE severity, seriousness, causality, outcome; MH severity and onset date; the SUPPDS entry-criteria flag) become observation records pointing at their parent record through observation_event_id and obs_event_field_concept_id (1147127 condition_occurrence.condition_occurrence_id, 1147165 observation.observation_id; CDM v5.4 field concepts). |
-| C7 | Observation period | One period per person, from the first SV visit date (screening visit 1; DM.RFICDTC is empty) to the later of DM.RFPENDTC and the last dated study record (SV, EX, DS, LB, VS, QS, AE end), death included. Medical history onset dates and medication starts before the period stay where the conventions put them (D2, D4). |
+| C7 | Observation period | One period per person, from the earliest date recorded at a study visit (SV, LB, VS, QS, SC, EX, DS; DM.RFICDTC is empty) to the later of DM.RFPENDTC and the last dated study record (SV, EX, DS, LB, VS, QS, AE end), death included. Amended 2026-12-14 after the first build: screening laboratory samples of 82 subjects (2,974 results) are dated 1 to 86 days before the SV date of screening visit 1, and a period starting at the first SV date left them outside it, where OHDSI tools ignore them. Medical history onset dates and medication starts before the period stay where the conventions put them (D2, D4). |
 
 ## 3. Mappings by OMOP table
 
@@ -84,7 +84,7 @@ Records: one per person
 |---|---|---|---|
 | observation_period_id | DM.USUBJID |  | surrogate key |
 | person_id | DM.USUBJID |  | lookup |
-| observation_period_start_date | SV.SVSTDTC |  | first SV visit date (C7) |
+| observation_period_start_date | SV.SVSTDTC, LB.LBDTC, VS.VSDTC, QS.QSDTC, SC.SCDTC, EX.EXSTDTC, DS.DSSTDTC |  | earliest date recorded at a study visit (C7) |
 | observation_period_end_date | DM.RFPENDTC |  | later of RFPENDTC and the last dated study record (C7) |
 | period_type_concept_id |  |  | 32809 |
 
@@ -239,7 +239,6 @@ Records: one per CM record with a start date (7,489 of 7,510; 21 have no CMSTDTC
 | drug_source_value | CM.CMTRT |  | copied |
 | drug_source_concept_id | CM.CMDECOD | WHODrug | 0: WHODrug has no OMOP vocabulary (licensing gap) |
 | dose_unit_source_value | CM.CMDOSU |  | copied |
-| visit_occurrence_id | CM.VISITNUM |  | C4 (the visit at which the medication was recorded) |
 
 ### 3.14 measurement <- LB
 
@@ -482,6 +481,7 @@ Records: one per TS record (33) and per TI criterion (31)
 | DM.DMDTC | date of collection of demographics |
 | DM.RFICDTC | empty in the pilot |
 | AE.AEACN, TI.TIRL | empty in the pilot |
+| CM.VISITNUM | visit at which the medication was recorded, not the visit during which it was taken; CM carries no visit (C4). Removed 2026-12-14: DataQualityDashboard withinVisitDates flagged the visit link for 89% of drug records |
 | AE.AEDTC, MH.MHDTC, CM.CMDTC, DS.DSDTC | date of collection; the event dates are used |
 | LB.LBNRIND | derivable from value and reference range |
 | VS.VSSTRESC, QS.QSSTRESC, SC.SCSTRESC, SC.SCSTRESU | character copy of the standard result or unit |
@@ -495,7 +495,7 @@ Records: one per TS record (33) and per TI criterion (31)
 | dataset | variables | mapped | mapped with loss | no home | dropped |
 |---|---|---|---|---|---|
 | AE | 35 | 13 | 4 | 13 | 5 |
-| CM | 21 | 9 | 2 | 5 | 5 |
+| CM | 21 | 8 | 2 | 5 | 6 |
 | DM | 25 | 12 | 4 | 4 | 5 |
 | DS | 13 | 7 | 0 | 1 | 5 |
 | EX | 17 | 9 | 2 | 3 | 3 |
@@ -516,7 +516,7 @@ Records: one per TS record (33) and per TI criterion (31)
 | TS | 6 | 4 | 0 | 0 | 2 |
 | TV | 9 | 0 | 0 | 9 | 0 |
 | VS | 24 | 10 | 0 | 9 | 5 |
-| all | 313 | 123 | 18 | 107 | 65 |
+| all | 313 | 122 | 18 | 107 | 66 |
 
 ## 7. Custom concepts
 
@@ -532,80 +532,80 @@ Records: one per TS record (33) and per TI criterion (31)
 
 ## 8. Fixed concepts
 
-| concept_id | name | vocabulary | code |
-|---|---|---|---|
-| 8507 | MALE | Gender | M |
-| 8532 | FEMALE | Gender | F |
-| 8527 | White | Race | 5 |
-| 8516 | Black or African American | Race | 3 |
-| 8657 | American Indian or Alaska Native | Race | 1 |
-| 8515 | Asian | Race | 2 |
-| 38003563 | Hispanic or Latino | Ethnicity | Hispanic |
-| 38003564 | Not Hispanic or Latino | Ethnicity | Not Hispanic |
-| 4330442 | United States of America | SNOMED | 223688001 |
-| 9202 | Outpatient Visit | Visit | OP |
-| 722455 | Telehealth | Visit | OMOP5556618 |
-| 32809 | Case Report Form | Type Concept | OMOP4976882 |
-| 32856 | Lab | Type Concept | OMOP4976929 |
-| 32880 | Standard algorithm | Type Concept | OMOP4976953 |
-| 1735454 | xanomeline | RxNorm | 2694828 |
-| 19047135 | placebo | RxNorm | 8375 |
-| 4262099 | Transdermal | SNOMED | 45890007 |
-| 4132161 | Oral | SNOMED | 26643006 |
-| 4263689 | Topical | SNOMED | 6064005 |
-| 4184451 | Ophthalmic | SNOMED | 54485002 |
-| 40486069 | Respiratory tract | SNOMED | 447694001 |
-| 4302612 | Intramuscular | SNOMED | 78421000 |
-| 4142048 | Subcutaneous | SNOMED | 34206005 |
-| 4262914 | Nasal | SNOMED | 46713006 |
-| 4057765 | Vaginal | SNOMED | 16857009 |
-| 4292110 | Sublingual | SNOMED | 37839007 |
-| 4171047 | Intravenous | SNOMED | 47625008 |
-| 4023156 | Otic | SNOMED | 10547007 |
-| 4290759 | Rectal | SNOMED | 37161004 |
-| 3035856 | Systolic blood pressure--standing | LOINC | 8460-8 |
-| 3009395 | Systolic blood pressure--supine | LOINC | 8461-6 |
-| 3019962 | Diastolic blood pressure--standing | LOINC | 8454-1 |
-| 3013940 | Diastolic blood pressure--supine | LOINC | 8455-8 |
-| 40771526 | Heart rate --standing | LOINC | 69001-6 |
-| 40771524 | Heart rate --supine | LOINC | 68999-2 |
-| 3006322 | Oral temperature | LOINC | 8331-1 |
-| 3025163 | Tympanic membrane temperature | LOINC | 8333-7 |
-| 3020891 | Body temperature | LOINC | 8310-5 |
-| 3025315 | Body weight | LOINC | 29463-7 |
-| 3036277 | Body height | LOINC | 8302-2 |
-| 8876 | millimeter mercury column | UCUM | mm[Hg] |
-| 8541 | per minute | UCUM | /min |
-| 586323 | degree Celsius | UCUM | Cel |
-| 9529 | kilogram | UCUM | kg |
-| 8582 | centimeter | UCUM | cm |
-| 8555 | second | UCUM | s |
-| 4157231 | Alzheimer's Disease Assessment Scale | SNOMED | 273269001 |
-| 42528764 | Years of education [#] - Reported | LOINC | 82590-1 |
-| 43054928 | Medical history [RHEA] | LOINC | 72185-2 |
-| 1988572 | Condition severity | LOINC | 99499-6 |
-| 4181873 | Date of onset | SNOMED | 298059007 |
-| 4116992 | Mild | SNOMED | 255604002 |
-| 37165778 | Moderate | SNOMED | 1255665007 |
-| 4087703 | Severe | SNOMED | 24484000 |
-| 4188539 | Yes | SNOMED | 373066001 |
-| 4188540 | No | SNOMED | 373067005 |
-| 37109701 | Resolved | SNOMED | 723506003 |
-| 4137183 | Unresolved | SNOMED | 263921008 |
-| 4163278 | Fatal | SNOMED | 399166001 |
-| 37017402 | Entered into drug clinical trial | SNOMED | 713670002 |
-| 618771 | Clinical trial arm | SNOMED | 876783001 |
-| 40482840 | Completion of clinical trial | SNOMED | 443729008 |
-| 40480675 | Does not meet eligibility criteria for clinical trial | SNOMED | 444734003 |
-| 44811247 | Lost to clinical trial follow-up | SNOMED | 873211000000106 |
-| 4087907 | Patient withdrawn from trial | SNOMED | 185924006 |
-| 32531 | Treatment Regimen | Episode | OMOP4822256 |
-| 1147127 | condition_occurrence.condition_occurrence_id | CDM | CDM183 |
-| 1147165 | observation.observation_id | CDM | CDM221 |
-| 1147094 | drug_exposure.drug_exposure_id | CDM | CDM150 |
-| 1147314 | person | CDM | CDM370 |
-| 756265 | OMOP CDM Version 5.4.0 | CDM | CDM v5.4.0 |
-| 19 | Condition | Domain | OMOP generated |
-| 27 | Observation | Domain | OMOP generated |
-| 45754811 | Causes (SNOMED) | Relationship | OMOP generated |
-| 45754810 | Caused by (SNOMED) | Relationship | OMOP generated |
+| concept_id | name | vocabulary | code | domain | class | standard |
+|---|---|---|---|---|---|---|
+| 8507 | MALE | Gender | M | Gender | Gender | S |
+| 8532 | FEMALE | Gender | F | Gender | Gender | S |
+| 8527 | White | Race | 5 | Race | Race | S |
+| 8516 | Black or African American | Race | 3 | Race | Race | S |
+| 8657 | American Indian or Alaska Native | Race | 1 | Race | Race | S |
+| 8515 | Asian | Race | 2 | Race | Race | S |
+| 38003563 | Hispanic or Latino | Ethnicity | Hispanic | Ethnicity | Ethnicity | S |
+| 38003564 | Not Hispanic or Latino | Ethnicity | Not Hispanic | Ethnicity | Ethnicity | S |
+| 4330442 | United States of America | SNOMED | 223688001 | Geography | Location | S |
+| 9202 | Outpatient Visit | Visit | OP | Visit | Visit | S |
+| 722455 | Telehealth | Visit | OMOP5556618 | Visit | Visit | S |
+| 32809 | Case Report Form | Type Concept | OMOP4976882 | Type Concept | Type Concept | S |
+| 32856 | Lab | Type Concept | OMOP4976929 | Type Concept | Type Concept | S |
+| 32880 | Standard algorithm | Type Concept | OMOP4976953 | Type Concept | Type Concept | S |
+| 1735454 | xanomeline | RxNorm | 2694828 | Drug | Ingredient | S |
+| 19047135 | placebo | RxNorm | 8375 | Drug | Ingredient | S |
+| 4262099 | Transdermal | SNOMED | 45890007 | Route | Qualifier Value | S |
+| 4132161 | Oral | SNOMED | 26643006 | Route | Qualifier Value | S |
+| 4263689 | Topical | SNOMED | 6064005 | Route | Qualifier Value | S |
+| 4184451 | Ophthalmic | SNOMED | 54485002 | Route | Qualifier Value | S |
+| 40486069 | Respiratory tract | SNOMED | 447694001 | Route | Qualifier Value | S |
+| 4302612 | Intramuscular | SNOMED | 78421000 | Route | Qualifier Value | S |
+| 4142048 | Subcutaneous | SNOMED | 34206005 | Route | Qualifier Value | S |
+| 4262914 | Nasal | SNOMED | 46713006 | Route | Qualifier Value | S |
+| 4057765 | Vaginal | SNOMED | 16857009 | Route | Qualifier Value | S |
+| 4292110 | Sublingual | SNOMED | 37839007 | Route | Qualifier Value | S |
+| 4171047 | Intravenous | SNOMED | 47625008 | Route | Qualifier Value | S |
+| 4023156 | Otic | SNOMED | 10547007 | Route | Qualifier Value | S |
+| 4290759 | Rectal | SNOMED | 37161004 | Route | Qualifier Value | S |
+| 3035856 | Systolic blood pressure--standing | LOINC | 8460-8 | Measurement | Clinical Observation | S |
+| 3009395 | Systolic blood pressure--supine | LOINC | 8461-6 | Measurement | Clinical Observation | S |
+| 3019962 | Diastolic blood pressure--standing | LOINC | 8454-1 | Measurement | Clinical Observation | S |
+| 3013940 | Diastolic blood pressure--supine | LOINC | 8455-8 | Measurement | Clinical Observation | S |
+| 40771526 | Heart rate --standing | LOINC | 69001-6 | Measurement | Clinical Observation | S |
+| 40771524 | Heart rate --supine | LOINC | 68999-2 | Measurement | Clinical Observation | S |
+| 3006322 | Oral temperature | LOINC | 8331-1 | Measurement | Clinical Observation | S |
+| 3025163 | Tympanic membrane temperature | LOINC | 8333-7 | Measurement | Clinical Observation | S |
+| 3020891 | Body temperature | LOINC | 8310-5 | Measurement | Clinical Observation | S |
+| 3025315 | Body weight | LOINC | 29463-7 | Measurement | Clinical Observation | S |
+| 3036277 | Body height | LOINC | 8302-2 | Measurement | Clinical Observation | S |
+| 8876 | millimeter mercury column | UCUM | mm[Hg] | Unit | Unit | S |
+| 8541 | per minute | UCUM | /min | Unit | Unit | S |
+| 586323 | degree Celsius | UCUM | Cel | Unit | Unit | S |
+| 9529 | kilogram | UCUM | kg | Unit | Unit | S |
+| 8582 | centimeter | UCUM | cm | Unit | Unit | S |
+| 8555 | second | UCUM | s | Unit | Unit | S |
+| 4157231 | Alzheimer's Disease Assessment Scale | SNOMED | 273269001 | Measurement | Staging / Scales | S |
+| 42528764 | Years of education [#] - Reported | LOINC | 82590-1 | Observation | Clinical Observation | S |
+| 43054928 | Medical history [RHEA] | LOINC | 72185-2 | Observation | Survey | S |
+| 1988572 | Condition severity | LOINC | 99499-6 | Observation | Clinical Observation | S |
+| 4181873 | Date of onset | SNOMED | 298059007 | Observation | Observable Entity | S |
+| 4116992 | Mild | SNOMED | 255604002 | Observation | Qualifier Value | S |
+| 37165778 | Moderate | SNOMED | 1255665007 | Meas Value | Qualifier Value | S |
+| 4087703 | Severe | SNOMED | 24484000 | Observation | Qualifier Value | S |
+| 4188539 | Yes | SNOMED | 373066001 | Meas Value | Qualifier Value | S |
+| 4188540 | No | SNOMED | 373067005 | Meas Value | Qualifier Value | S |
+| 37109701 | Resolved | SNOMED | 723506003 | Meas Value | Qualifier Value | S |
+| 4137183 | Unresolved | SNOMED | 263921008 | Meas Value | Qualifier Value | S |
+| 4163278 | Fatal | SNOMED | 399166001 | Observation | Qualifier Value | S |
+| 37017402 | Entered into drug clinical trial | SNOMED | 713670002 | Observation | Clinical Finding | S |
+| 618771 | Clinical trial arm | SNOMED | 876783001 | Observation | Observable Entity | S |
+| 40482840 | Completion of clinical trial | SNOMED | 443729008 | Observation | Clinical Finding | S |
+| 40480675 | Does not meet eligibility criteria for clinical trial | SNOMED | 444734003 | Observation | Clinical Finding | S |
+| 44811247 | Lost to clinical trial follow-up | SNOMED | 873211000000106 | Observation | Clinical Finding | S |
+| 4087907 | Patient withdrawn from trial | SNOMED | 185924006 | Observation | Clinical Finding | S |
+| 32531 | Treatment Regimen | Episode | OMOP4822256 | Episode | Treatment | S |
+| 1147127 | condition_occurrence.condition_occurrence_id | CDM | CDM183 | Metadata | Field | S |
+| 1147165 | observation.observation_id | CDM | CDM221 | Metadata | Field | S |
+| 1147094 | drug_exposure.drug_exposure_id | CDM | CDM150 | Metadata | Field | S |
+| 1147314 | person | CDM | CDM370 | Metadata | Table | S |
+| 756265 | OMOP CDM Version 5.4.0 | CDM | CDM v5.4.0 | Metadata | CDM | S |
+| 19 | Condition | Domain | OMOP generated | Metadata | Domain |  |
+| 27 | Observation | Domain | OMOP generated | Metadata | Domain |  |
+| 45754811 | Causes (SNOMED) | Relationship | OMOP generated | Metadata | Relationship |  |
+| 45754810 | Caused by (SNOMED) | Relationship | OMOP generated | Metadata | Relationship |  |

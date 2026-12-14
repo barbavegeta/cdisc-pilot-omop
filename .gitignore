@@ -17,3 +17,10 @@ build/
 .Rproj.user/
 renv/library/
 renv/staging/
+# local database settings
+.env
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/

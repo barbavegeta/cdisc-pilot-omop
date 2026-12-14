@@ -92,7 +92,7 @@ CM,CMDOSE,mapped,
 CM,CMDOSU,mapped,
 CM,CMDOSFRQ,mapped,
 CM,CMROUTE,mapped,
-CM,VISITNUM,mapped,
+CM,VISITNUM,dropped,"visit at which the medication was recorded, not the visit during which it was taken; CM carries no visit (C4). Removed 2026-12-14: DataQualityDashboard withinVisitDates flagged the visit link for 89% of drug records"
 CM,VISIT,dropped,label of VISITNUM; carried once as visit_source_value
 CM,VISITDY,no home,Planned visits and their schedule
 CM,CMDTC,dropped,date of collection; the event dates are used

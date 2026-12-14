@@ -62,7 +62,68 @@ def _spec(args: argparse.Namespace) -> None:
         sys.exit(f"{len(errors)} problems in {args.spec}")
     counts = custom_concept_counts(spec, load)
     render(spec, cdm, cov, counts, args.reports / "step3_mapping_specification.md", args.reports / "step3")
+    from .dbt_artifacts import cdm_fields_macro, fixed_concepts_seed
+
+    (args.dbt / "macros" / "cdm_v54_fields.sql").write_text(cdm_fields_macro(cdm), encoding="utf-8")
+    fixed_concepts_seed(spec).to_csv(args.dbt / "seeds" / "fixed_concepts.csv", index=False)
     print(f"specification valid: {len(cov.table)} SDTM variables accounted for; wrote {args.reports / 'step3_mapping_specification.md'}")
+    print(f"wrote {args.dbt / 'macros' / 'cdm_v54_fields.sql'} and {args.dbt / 'seeds' / 'fixed_concepts.csv'}")
+
+
+def _load_sdtm(args: argparse.Namespace) -> None:
+    from .db import connect
+    from .load_sdtm import load_sdtm
+
+    with connect() as conn:
+        counts = load_sdtm(conn, args.raw)
+    print(f"loaded {len(counts)} SDTM datasets into schema sdtm: " + ", ".join(f"{k} {v:,}" for k, v in counts.items()))
+
+
+def _vocab(args: argparse.Namespace) -> None:
+    from .db import connect
+    from .vocab import extract, load
+
+    vocab_dir = args.dir
+    if args.zip:
+        vocab_dir = extract(args.zip, args.dir)
+        print(f"extracted {args.zip} -> {vocab_dir}")
+    with connect() as conn:
+        info = load(conn, vocab_dir, force=args.force)
+    if info["skipped"]:
+        print(f"vocabulary {info['release']} already loaded (same files); use --force to reload")
+    else:
+        print(f"loaded vocabulary {info['release']}: " + ", ".join(f"{k} {v:,}" for k, v in info["rows"].items()))
+
+
+def _vocab_stub(args: argparse.Namespace) -> None:
+    from .db import connect
+    from .spec import load_spec
+    from .vocab_stub import load_stub
+
+    with connect() as conn:
+        info = load_stub(conn, load_spec(args.spec))
+    print(f"loaded stub vocabulary: {info['concepts']} fixed concepts (no term matching possible)")
+
+
+def _build_report(args: argparse.Namespace) -> None:
+    from .build_report import build_report
+    from .db import connect
+
+    with connect() as conn:
+        out = build_report(conn, REPO)
+    print(f"wrote {out}")
+
+
+def _dbt(args: argparse.Namespace) -> None:
+    import subprocess
+    import sys
+
+    from .db import load_env
+
+    load_env()
+    dbt = Path(sys.executable).parent / "dbt"
+    cmd = [str(dbt), *args.dbt_args, "--project-dir", str(REPO / "dbt"), "--profiles-dir", str(REPO / "dbt")]
+    sys.exit(subprocess.call(cmd))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -91,7 +152,29 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--define", type=Path, default=REPO / "data" / "derived" / "define" / "sdtm")
     s.add_argument("--raw", type=Path, default=REPO / "data" / "raw" / "sdtm")
     s.add_argument("--reports", type=Path, default=REPO / "reports")
+    s.add_argument("--dbt", type=Path, default=REPO / "dbt")
     s.set_defaults(func=_spec)
+
+    ls = sub.add_parser("load-sdtm", help="step 4: load the SDTM .xpt files into PostgreSQL schema sdtm")
+    ls.add_argument("--raw", type=Path, default=REPO / "data" / "raw" / "sdtm")
+    ls.set_defaults(func=_load_sdtm)
+
+    v = sub.add_parser("vocab", help="step 4: load the Athena vocabulary (zip or folder) into schema vocab")
+    v.add_argument("--zip", type=Path, help="Athena download (.zip); extracted into --dir first")
+    v.add_argument("--dir", type=Path, default=REPO / "data" / "vocab")
+    v.add_argument("--force", action="store_true", help="reload even if the same release is loaded")
+    v.set_defaults(func=_vocab)
+
+    vs = sub.add_parser("vocab-stub", help="load a stub vocabulary of the spec's fixed concepts (CI)")
+    vs.add_argument("--spec", type=Path, default=REPO / "config" / "omop_mapping.yaml")
+    vs.set_defaults(func=_vocab_stub)
+
+    r = sub.add_parser("build-report", help="step 4 report: build counts, coverage, date checks, dbt tests, DQD")
+    r.set_defaults(func=_build_report)
+
+    b = sub.add_parser("dbt", help="run dbt on dbt/ with the .env connection, e.g. 'cdisc-omop dbt build'")
+    b.add_argument("dbt_args", nargs=argparse.REMAINDER)
+    b.set_defaults(func=_dbt)
 
     args = p.parse_args(argv)
     args.func(args)

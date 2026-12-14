@@ -36,8 +36,74 @@ jobs:
           r-version: "4.3.3"
           use-public-rspm: true
 
+      - name: Java for rJava (DataQualityDashboard dependency in renv.lock)
+        run: sudo R CMD javareconf
+
       - name: R packages (renv.lock, binaries from Posit Package Manager)
         uses: r-lib/actions/setup-renv@v2
 
       - name: testthat (pharmaversesdtm subset and hand-written fixtures; no CDISC data in CI)
         run: Rscript -e 'testthat::test_dir("tests/testthat", stop_on_failure = TRUE)'
+
+  omop:
+    # dbt build of the full OMOP pipeline on a small SDTM fixture (pharmaversesdtm subset plus hand-written QS,
+    # SC, SE, RELREC, TI) with the stub vocabulary: every model and data test runs, no CDISC or Athena data.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      db:
+        image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+        env:
+          POSTGRES_USER: omop
+          POSTGRES_PASSWORD: omop_ci_only
+          POSTGRES_DB: cdiscpilot
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U omop -d cdiscpilot"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      PGHOST: localhost
+      PGPORT: "5434"
+      PGUSER: omop
+      PGPASSWORD: omop_ci_only
+      PGDATABASE: cdiscpilot
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.3.3"
+          use-public-rspm: true
+
+      - name: Java for rJava (DataQualityDashboard dependency in renv.lock)
+        run: sudo R CMD javareconf
+
+      - name: R packages (renv.lock, binaries from Posit Package Manager)
+        uses: r-lib/actions/setup-renv@v2
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.10"
+
+      - name: Python environment (locked)
+        run: |
+          uv python install 3.12.16
+          uv sync --locked
+
+      - name: SDTM fixture (pharmaversesdtm subset; no CDISC data in CI)
+        run: Rscript R/make_ci_fixture.R data/ci_fixture
+
+      - name: Load SDTM and the stub vocabulary
+        run: |
+          uv run cdisc-omop load-sdtm --raw data/ci_fixture
+          uv run cdisc-omop vocab-stub
+
+      - name: dbt build (models and data tests)
+        run: |
+          uv run cdisc-omop dbt deps
+          uv run cdisc-omop dbt build

@@ -68,8 +68,11 @@ conventions:
   - id: C7
     topic: Observation period
     rule: >-
-      One period per person, from the first SV visit date (screening visit 1; DM.RFICDTC is empty) to the
-      later of DM.RFPENDTC and the last dated study record (SV, EX, DS, LB, VS, QS, AE end), death included.
+      One period per person, from the earliest date recorded at a study visit (SV, LB, VS, QS, SC, EX, DS;
+      DM.RFICDTC is empty) to the later of DM.RFPENDTC and the last dated study record (SV, EX, DS, LB, VS, QS,
+      AE end), death included. Amended 2026-12-14 after the first build: screening laboratory samples of 82
+      subjects (2,974 results) are dated 1 to 86 days before the SV date of screening visit 1, and a period
+      starting at the first SV date left them outside it, where OHDSI tools ignore them.
       Medical history onset dates and medication starts before the period stay where the conventions put them
       (D2, D4).
 
@@ -118,81 +121,81 @@ decisions:
     alternative: Concept 0 for ACTOT as well, so that no QS record carries an approximate concept.
 
 fixed_concepts:
-  - {concept_id: 8507, name: MALE, vocabulary: Gender, code: M}
-  - {concept_id: 8532, name: FEMALE, vocabulary: Gender, code: F}
-  - {concept_id: 8527, name: White, vocabulary: Race, code: "5"}
-  - {concept_id: 8516, name: Black or African American, vocabulary: Race, code: "3"}
-  - {concept_id: 8657, name: American Indian or Alaska Native, vocabulary: Race, code: "1"}
-  - {concept_id: 8515, name: Asian, vocabulary: Race, code: "2"}
-  - {concept_id: 38003563, name: Hispanic or Latino, vocabulary: Ethnicity, code: Hispanic}
-  - {concept_id: 38003564, name: Not Hispanic or Latino, vocabulary: Ethnicity, code: Not Hispanic}
-  - {concept_id: 4330442, name: United States of America, vocabulary: SNOMED, code: "223688001"}
-  - {concept_id: 9202, name: Outpatient Visit, vocabulary: Visit, code: OP}
-  - {concept_id: 722455, name: Telehealth, vocabulary: Visit, code: OMOP5556618}
-  - {concept_id: 32809, name: Case Report Form, vocabulary: Type Concept, code: OMOP4976882}
-  - {concept_id: 32856, name: Lab, vocabulary: Type Concept, code: OMOP4976929}
-  - {concept_id: 32880, name: Standard algorithm, vocabulary: Type Concept, code: OMOP4976953}
-  - {concept_id: 1735454, name: xanomeline, vocabulary: RxNorm, code: "2694828"}
-  - {concept_id: 19047135, name: placebo, vocabulary: RxNorm, code: "8375"}
-  - {concept_id: 4262099, name: Transdermal, vocabulary: SNOMED, code: "45890007"}
-  - {concept_id: 4132161, name: Oral, vocabulary: SNOMED, code: "26643006"}
-  - {concept_id: 4263689, name: Topical, vocabulary: SNOMED, code: "6064005"}
-  - {concept_id: 4184451, name: Ophthalmic, vocabulary: SNOMED, code: "54485002"}
-  - {concept_id: 40486069, name: Respiratory tract, vocabulary: SNOMED, code: "447694001"}
-  - {concept_id: 4302612, name: Intramuscular, vocabulary: SNOMED, code: "78421000"}
-  - {concept_id: 4142048, name: Subcutaneous, vocabulary: SNOMED, code: "34206005"}
-  - {concept_id: 4262914, name: Nasal, vocabulary: SNOMED, code: "46713006"}
-  - {concept_id: 4057765, name: Vaginal, vocabulary: SNOMED, code: "16857009"}
-  - {concept_id: 4292110, name: Sublingual, vocabulary: SNOMED, code: "37839007"}
-  - {concept_id: 4171047, name: Intravenous, vocabulary: SNOMED, code: "47625008"}
-  - {concept_id: 4023156, name: Otic, vocabulary: SNOMED, code: "10547007"}
-  - {concept_id: 4290759, name: Rectal, vocabulary: SNOMED, code: "37161004"}
-  - {concept_id: 3035856, name: Systolic blood pressure--standing, vocabulary: LOINC, code: 8460-8}
-  - {concept_id: 3009395, name: Systolic blood pressure--supine, vocabulary: LOINC, code: 8461-6}
-  - {concept_id: 3019962, name: Diastolic blood pressure--standing, vocabulary: LOINC, code: 8454-1}
-  - {concept_id: 3013940, name: Diastolic blood pressure--supine, vocabulary: LOINC, code: 8455-8}
-  - {concept_id: 40771526, name: Heart rate --standing, vocabulary: LOINC, code: 69001-6}
-  - {concept_id: 40771524, name: Heart rate --supine, vocabulary: LOINC, code: 68999-2}
-  - {concept_id: 3006322, name: Oral temperature, vocabulary: LOINC, code: 8331-1}
-  - {concept_id: 3025163, name: Tympanic membrane temperature, vocabulary: LOINC, code: 8333-7}
-  - {concept_id: 3020891, name: Body temperature, vocabulary: LOINC, code: 8310-5}
-  - {concept_id: 3025315, name: Body weight, vocabulary: LOINC, code: 29463-7}
-  - {concept_id: 3036277, name: Body height, vocabulary: LOINC, code: 8302-2}
-  - {concept_id: 8876, name: millimeter mercury column, vocabulary: UCUM, code: "mm[Hg]"}
-  - {concept_id: 8541, name: per minute, vocabulary: UCUM, code: /min}
-  - {concept_id: 586323, name: degree Celsius, vocabulary: UCUM, code: Cel}
-  - {concept_id: 9529, name: kilogram, vocabulary: UCUM, code: kg}
-  - {concept_id: 8582, name: centimeter, vocabulary: UCUM, code: cm}
-  - {concept_id: 8555, name: second, vocabulary: UCUM, code: s}
-  - {concept_id: 4157231, name: Alzheimer's Disease Assessment Scale, vocabulary: SNOMED, code: "273269001"}
-  - {concept_id: 42528764, name: "Years of education [#] - Reported", vocabulary: LOINC, code: 82590-1}
-  - {concept_id: 43054928, name: "Medical history [RHEA]", vocabulary: LOINC, code: 72185-2}
-  - {concept_id: 1988572, name: Condition severity, vocabulary: LOINC, code: 99499-6}
-  - {concept_id: 4181873, name: Date of onset, vocabulary: SNOMED, code: "298059007"}
-  - {concept_id: 4116992, name: Mild, vocabulary: SNOMED, code: "255604002"}
-  - {concept_id: 37165778, name: Moderate, vocabulary: SNOMED, code: "1255665007"}
-  - {concept_id: 4087703, name: Severe, vocabulary: SNOMED, code: "24484000"}
-  - {concept_id: 4188539, name: "Yes", vocabulary: SNOMED, code: "373066001"}
-  - {concept_id: 4188540, name: "No", vocabulary: SNOMED, code: "373067005"}
-  - {concept_id: 37109701, name: Resolved, vocabulary: SNOMED, code: "723506003"}
-  - {concept_id: 4137183, name: Unresolved, vocabulary: SNOMED, code: "263921008"}
-  - {concept_id: 4163278, name: Fatal, vocabulary: SNOMED, code: "399166001"}
-  - {concept_id: 37017402, name: Entered into drug clinical trial, vocabulary: SNOMED, code: "713670002"}
-  - {concept_id: 618771, name: Clinical trial arm, vocabulary: SNOMED, code: "876783001"}
-  - {concept_id: 40482840, name: Completion of clinical trial, vocabulary: SNOMED, code: "443729008"}
-  - {concept_id: 40480675, name: Does not meet eligibility criteria for clinical trial, vocabulary: SNOMED, code: "444734003"}
-  - {concept_id: 44811247, name: Lost to clinical trial follow-up, vocabulary: SNOMED, code: "873211000000106"}
-  - {concept_id: 4087907, name: Patient withdrawn from trial, vocabulary: SNOMED, code: "185924006"}
-  - {concept_id: 32531, name: Treatment Regimen, vocabulary: Episode, code: OMOP4822256}
-  - {concept_id: 1147127, name: condition_occurrence.condition_occurrence_id, vocabulary: CDM, code: CDM183}
-  - {concept_id: 1147165, name: observation.observation_id, vocabulary: CDM, code: CDM221}
-  - {concept_id: 1147094, name: drug_exposure.drug_exposure_id, vocabulary: CDM, code: CDM150}
-  - {concept_id: 1147314, name: person, vocabulary: CDM, code: CDM370}
-  - {concept_id: 756265, name: OMOP CDM Version 5.4.0, vocabulary: CDM, code: CDM v5.4.0}
-  - {concept_id: 19, name: Condition, vocabulary: Domain, code: OMOP generated}
-  - {concept_id: 27, name: Observation, vocabulary: Domain, code: OMOP generated}
-  - {concept_id: 45754811, name: Causes (SNOMED), vocabulary: Relationship, code: OMOP generated}
-  - {concept_id: 45754810, name: Caused by (SNOMED), vocabulary: Relationship, code: OMOP generated}
+  - {concept_id: 8507, name: MALE, vocabulary: Gender, code: M, domain: "Gender", class: "Gender", standard: "S"}
+  - {concept_id: 8532, name: FEMALE, vocabulary: Gender, code: F, domain: "Gender", class: "Gender", standard: "S"}
+  - {concept_id: 8527, name: White, vocabulary: Race, code: "5", domain: "Race", class: "Race", standard: "S"}
+  - {concept_id: 8516, name: Black or African American, vocabulary: Race, code: "3", domain: "Race", class: "Race", standard: "S"}
+  - {concept_id: 8657, name: American Indian or Alaska Native, vocabulary: Race, code: "1", domain: "Race", class: "Race", standard: "S"}
+  - {concept_id: 8515, name: Asian, vocabulary: Race, code: "2", domain: "Race", class: "Race", standard: "S"}
+  - {concept_id: 38003563, name: Hispanic or Latino, vocabulary: Ethnicity, code: Hispanic, domain: "Ethnicity", class: "Ethnicity", standard: "S"}
+  - {concept_id: 38003564, name: Not Hispanic or Latino, vocabulary: Ethnicity, code: Not Hispanic, domain: "Ethnicity", class: "Ethnicity", standard: "S"}
+  - {concept_id: 4330442, name: United States of America, vocabulary: SNOMED, code: "223688001", domain: "Geography", class: "Location", standard: "S"}
+  - {concept_id: 9202, name: Outpatient Visit, vocabulary: Visit, code: OP, domain: "Visit", class: "Visit", standard: "S"}
+  - {concept_id: 722455, name: Telehealth, vocabulary: Visit, code: OMOP5556618, domain: "Visit", class: "Visit", standard: "S"}
+  - {concept_id: 32809, name: Case Report Form, vocabulary: Type Concept, code: OMOP4976882, domain: "Type Concept", class: "Type Concept", standard: "S"}
+  - {concept_id: 32856, name: Lab, vocabulary: Type Concept, code: OMOP4976929, domain: "Type Concept", class: "Type Concept", standard: "S"}
+  - {concept_id: 32880, name: Standard algorithm, vocabulary: Type Concept, code: OMOP4976953, domain: "Type Concept", class: "Type Concept", standard: "S"}
+  - {concept_id: 1735454, name: xanomeline, vocabulary: RxNorm, code: "2694828", domain: "Drug", class: "Ingredient", standard: "S"}
+  - {concept_id: 19047135, name: placebo, vocabulary: RxNorm, code: "8375", domain: "Drug", class: "Ingredient", standard: "S"}
+  - {concept_id: 4262099, name: Transdermal, vocabulary: SNOMED, code: "45890007", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4132161, name: Oral, vocabulary: SNOMED, code: "26643006", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4263689, name: Topical, vocabulary: SNOMED, code: "6064005", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4184451, name: Ophthalmic, vocabulary: SNOMED, code: "54485002", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 40486069, name: Respiratory tract, vocabulary: SNOMED, code: "447694001", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4302612, name: Intramuscular, vocabulary: SNOMED, code: "78421000", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4142048, name: Subcutaneous, vocabulary: SNOMED, code: "34206005", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4262914, name: Nasal, vocabulary: SNOMED, code: "46713006", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4057765, name: Vaginal, vocabulary: SNOMED, code: "16857009", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4292110, name: Sublingual, vocabulary: SNOMED, code: "37839007", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4171047, name: Intravenous, vocabulary: SNOMED, code: "47625008", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4023156, name: Otic, vocabulary: SNOMED, code: "10547007", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4290759, name: Rectal, vocabulary: SNOMED, code: "37161004", domain: "Route", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 3035856, name: Systolic blood pressure--standing, vocabulary: LOINC, code: 8460-8, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 3009395, name: Systolic blood pressure--supine, vocabulary: LOINC, code: 8461-6, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 3019962, name: Diastolic blood pressure--standing, vocabulary: LOINC, code: 8454-1, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 3013940, name: Diastolic blood pressure--supine, vocabulary: LOINC, code: 8455-8, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 40771526, name: Heart rate --standing, vocabulary: LOINC, code: 69001-6, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 40771524, name: Heart rate --supine, vocabulary: LOINC, code: 68999-2, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 3006322, name: Oral temperature, vocabulary: LOINC, code: 8331-1, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 3025163, name: Tympanic membrane temperature, vocabulary: LOINC, code: 8333-7, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 3020891, name: Body temperature, vocabulary: LOINC, code: 8310-5, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 3025315, name: Body weight, vocabulary: LOINC, code: 29463-7, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 3036277, name: Body height, vocabulary: LOINC, code: 8302-2, domain: "Measurement", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 8876, name: millimeter mercury column, vocabulary: UCUM, code: "mm[Hg]", domain: "Unit", class: "Unit", standard: "S"}
+  - {concept_id: 8541, name: per minute, vocabulary: UCUM, code: /min, domain: "Unit", class: "Unit", standard: "S"}
+  - {concept_id: 586323, name: degree Celsius, vocabulary: UCUM, code: Cel, domain: "Unit", class: "Unit", standard: "S"}
+  - {concept_id: 9529, name: kilogram, vocabulary: UCUM, code: kg, domain: "Unit", class: "Unit", standard: "S"}
+  - {concept_id: 8582, name: centimeter, vocabulary: UCUM, code: cm, domain: "Unit", class: "Unit", standard: "S"}
+  - {concept_id: 8555, name: second, vocabulary: UCUM, code: s, domain: "Unit", class: "Unit", standard: "S"}
+  - {concept_id: 4157231, name: Alzheimer's Disease Assessment Scale, vocabulary: SNOMED, code: "273269001", domain: "Measurement", class: "Staging / Scales", standard: "S"}
+  - {concept_id: 42528764, name: "Years of education [#] - Reported", vocabulary: LOINC, code: 82590-1, domain: "Observation", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 43054928, name: "Medical history [RHEA]", vocabulary: LOINC, code: 72185-2, domain: "Observation", class: "Survey", standard: "S"}
+  - {concept_id: 1988572, name: Condition severity, vocabulary: LOINC, code: 99499-6, domain: "Observation", class: "Clinical Observation", standard: "S"}
+  - {concept_id: 4181873, name: Date of onset, vocabulary: SNOMED, code: "298059007", domain: "Observation", class: "Observable Entity", standard: "S"}
+  - {concept_id: 4116992, name: Mild, vocabulary: SNOMED, code: "255604002", domain: "Observation", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 37165778, name: Moderate, vocabulary: SNOMED, code: "1255665007", domain: "Meas Value", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4087703, name: Severe, vocabulary: SNOMED, code: "24484000", domain: "Observation", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4188539, name: "Yes", vocabulary: SNOMED, code: "373066001", domain: "Meas Value", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4188540, name: "No", vocabulary: SNOMED, code: "373067005", domain: "Meas Value", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 37109701, name: Resolved, vocabulary: SNOMED, code: "723506003", domain: "Meas Value", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4137183, name: Unresolved, vocabulary: SNOMED, code: "263921008", domain: "Meas Value", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 4163278, name: Fatal, vocabulary: SNOMED, code: "399166001", domain: "Observation", class: "Qualifier Value", standard: "S"}
+  - {concept_id: 37017402, name: Entered into drug clinical trial, vocabulary: SNOMED, code: "713670002", domain: "Observation", class: "Clinical Finding", standard: "S"}
+  - {concept_id: 618771, name: Clinical trial arm, vocabulary: SNOMED, code: "876783001", domain: "Observation", class: "Observable Entity", standard: "S"}
+  - {concept_id: 40482840, name: Completion of clinical trial, vocabulary: SNOMED, code: "443729008", domain: "Observation", class: "Clinical Finding", standard: "S"}
+  - {concept_id: 40480675, name: Does not meet eligibility criteria for clinical trial, vocabulary: SNOMED, code: "444734003", domain: "Observation", class: "Clinical Finding", standard: "S"}
+  - {concept_id: 44811247, name: Lost to clinical trial follow-up, vocabulary: SNOMED, code: "873211000000106", domain: "Observation", class: "Clinical Finding", standard: "S"}
+  - {concept_id: 4087907, name: Patient withdrawn from trial, vocabulary: SNOMED, code: "185924006", domain: "Observation", class: "Clinical Finding", standard: "S"}
+  - {concept_id: 32531, name: Treatment Regimen, vocabulary: Episode, code: OMOP4822256, domain: "Episode", class: "Treatment", standard: "S"}
+  - {concept_id: 1147127, name: condition_occurrence.condition_occurrence_id, vocabulary: CDM, code: CDM183, domain: "Metadata", class: "Field", standard: "S"}
+  - {concept_id: 1147165, name: observation.observation_id, vocabulary: CDM, code: CDM221, domain: "Metadata", class: "Field", standard: "S"}
+  - {concept_id: 1147094, name: drug_exposure.drug_exposure_id, vocabulary: CDM, code: CDM150, domain: "Metadata", class: "Field", standard: "S"}
+  - {concept_id: 1147314, name: person, vocabulary: CDM, code: CDM370, domain: "Metadata", class: "Table", standard: "S"}
+  - {concept_id: 756265, name: OMOP CDM Version 5.4.0, vocabulary: CDM, code: CDM v5.4.0, domain: "Metadata", class: "CDM", standard: "S"}
+  - {concept_id: 19, name: Condition, vocabulary: Domain, code: OMOP generated, domain: "Metadata", class: "Domain", standard: ""}
+  - {concept_id: 27, name: Observation, vocabulary: Domain, code: OMOP generated, domain: "Metadata", class: "Domain", standard: ""}
+  - {concept_id: 45754811, name: Causes (SNOMED), vocabulary: Relationship, code: OMOP generated, domain: "Metadata", class: "Relationship", standard: ""}
+  - {concept_id: 45754810, name: Caused by (SNOMED), vocabulary: Relationship, code: OMOP generated, domain: "Metadata", class: "Relationship", standard: ""}
 
 # Concept groups created in the custom vocabulary (counted from the data by `cdisc-omop spec`).
 custom_concepts:
@@ -257,7 +260,7 @@ mappings:
     fields:
       - {field: observation_period_id, from: [DM.USUBJID], rule: surrogate key}
       - {field: person_id, from: [DM.USUBJID], rule: lookup}
-      - {field: observation_period_start_date, from: [SV.SVSTDTC], rule: "first SV visit date (C7)"}
+      - {field: observation_period_start_date, from: [SV.SVSTDTC, LB.LBDTC, VS.VSDTC, QS.QSDTC, SC.SCDTC, EX.EXSTDTC, DS.DSSTDTC], rule: "earliest date recorded at a study visit (C7)"}
       - {field: observation_period_end_date, from: [DM.RFPENDTC], rule: "later of RFPENDTC and the last dated study record (C7)"}
       - {field: period_type_concept_id, concepts: [32809], rule: "32809"}
 
@@ -406,7 +409,6 @@ mappings:
       - {field: drug_source_value, from: [CM.CMTRT], rule: copied}
       - {field: drug_source_concept_id, from: [CM.CMDECOD], vocabulary: WHODrug, rule: "0: WHODrug has no OMOP vocabulary (licensing gap)"}
       - {field: dose_unit_source_value, from: [CM.CMDOSU], rule: copied}
-      - {field: visit_occurrence_id, from: [CM.VISITNUM], rule: "C4 (the visit at which the medication was recorded)"}
 
   - table: measurement
     source: LB
@@ -726,6 +728,7 @@ dropped:
   - {sources: [DM.DMDTC], reason: "date of collection of demographics"}
   - {sources: [DM.RFICDTC], reason: "empty in the pilot"}
   - {sources: [AE.AEACN, TI.TIRL], reason: "empty in the pilot"}
+  - {sources: [CM.VISITNUM], reason: "visit at which the medication was recorded, not the visit during which it was taken; CM carries no visit (C4). Removed 2026-12-14: DataQualityDashboard withinVisitDates flagged the visit link for 89% of drug records"}
   - {sources: [AE.AEDTC, MH.MHDTC, CM.CMDTC, DS.DSDTC], reason: "date of collection; the event dates are used"}
   - {sources: [LB.LBNRIND], reason: "derivable from value and reference range"}
   - {sources: [VS.VSSTRESC, QS.QSSTRESC, SC.SCSTRESC, SC.SCSTRESU], reason: "character copy of the standard result or unit"}

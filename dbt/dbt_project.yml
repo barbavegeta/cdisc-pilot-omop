@@ -1,0 +1,41 @@
+name: cdisc_omop
+version: "1.0.0"
+config-version: 2
+profile: cdisc_omop
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+# Layers (schemas):
+#   sdtm, vocab   loaded by `cdisc-omop load-sdtm` and `cdisc-omop vocab` (sources, not dbt models)
+#   stg           one view per SDTM dataset: typing and renaming only
+#   int           person, visit and record identifiers, date completion, concept lookups, domain routing
+#   cdm           OMOP CDM v5.4 clinical, health-system and metadata tables, plus the vocabulary tables
+#                 (Athena plus the CDISCPILOT01 custom concepts)
+#   results       cohort and cohort_definition (CDM v5.4 results schema)
+#   lineage       SDTM keys and original date strings of every OMOP row (outside the CDM; convention C3)
+#   dq            mapping coverage and date-logic checks
+models:
+  cdisc_omop:
+    staging:      {+schema: stg, +materialized: view}
+    intermediate: {+schema: int, +materialized: table}
+    cdm:          {+schema: cdm, +materialized: table}
+    vocabulary:   {+schema: cdm, +materialized: view}
+    results:      {+schema: results, +materialized: table}
+    lineage:      {+schema: lineage, +materialized: table}
+    dq:           {+schema: dq, +materialized: table}
+
+seeds:
+  cdisc_omop:
+    +schema: ref
+    +quote_columns: false
+
+vars:
+  # First ID of the CDISCPILOT01 custom vocabulary (OMOP reserves IDs above 2,000,000,000 for local use).
+  custom_concept_start: 2000000001
+  # Events up to this many days after death are plausible (OHDSI DataQualityDashboard plausibleBeforeDeath).
+  death_grace_days: 60

@@ -5,9 +5,13 @@ description = "CDISC Pilot 01 SDTM/ADaM to OMOP CDM v5.4, with an audit of what 
 readme = "README.md"
 requires-python = "==3.12.*"
 dependencies = [
+    "dbt-core==1.12.8",
+    "dbt-postgres==1.11.0",
     "lxml==6.2.1",
     "pandas==3.1.2",
+    "psycopg[binary]==3.3.10",
     "pyreadstat==1.3.8",
+    "python-dotenv==1.2.4",
     "pyyaml==6.0.4",
 ]
 

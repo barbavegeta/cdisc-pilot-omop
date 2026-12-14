@@ -1,0 +1,14 @@
+sdtm_domain,source_records,records_loaded,omop_rows,rows_with_completed_start,rows_with_completed_end,not_loaded,reason_not_loaded
+AE,1191,1191,5994,130,0,0,
+CM,7510,7489,7489,5454,4,21,no start date (CMSTDTC empty)
+DM,306,306,1123,0,0,0,
+DS,596,306,306,0,0,290,DSCAT OTHER EVENT: protocol milestones already present as visits
+EX,591,591,591,0,0,0,
+LB,59580,59580,59580,0,0,0,
+MH,1818,1818,3635,648,0,0,
+QS,121749,121749,121749,0,0,0,
+SC,254,254,254,0,0,0,
+SE,752,356,356,0,0,396,"screening, follow-up and unplanned elements: episodes cover treatment elements only"
+SUPPDS,3,3,3,0,0,0,
+SV,3559,3558,3559,0,0,1,"none: two SV records share USUBJID and VISITNUM, and both are visits"
+VS,29643,29635,29635,0,0,8,VSSTAT NOT DONE (no result)

@@ -1,0 +1,133 @@
+version: 2
+
+models:
+  - name: person
+    columns:
+      - name: person_id
+        data_tests:
+          - unique
+          - not_null
+      - name: care_site_id
+        data_tests:
+          - relationships: {arguments: {to: ref('care_site'), field: care_site_id}}
+  - name: observation_period
+    columns:
+      - name: observation_period_id
+        data_tests:
+          - unique
+          - not_null
+      - name: person_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('person'), field: person_id}}
+  - name: visit_occurrence
+    columns:
+      - name: visit_occurrence_id
+        data_tests:
+          - unique
+          - not_null
+      - name: person_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('person'), field: person_id}}
+      - name: care_site_id
+        data_tests:
+          - relationships: {arguments: {to: ref('care_site'), field: care_site_id}}
+      - name: preceding_visit_occurrence_id
+        data_tests:
+          - relationships: {arguments: {to: ref('visit_occurrence'), field: visit_occurrence_id}}
+  - name: condition_occurrence
+    columns:
+      - name: condition_occurrence_id
+        data_tests:
+          - unique
+          - not_null
+      - name: person_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('person'), field: person_id}}
+  - name: drug_exposure
+    columns:
+      - name: drug_exposure_id
+        data_tests:
+          - unique
+          - not_null
+      - name: person_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('person'), field: person_id}}
+      - name: visit_occurrence_id
+        data_tests:
+          - relationships: {arguments: {to: ref('visit_occurrence'), field: visit_occurrence_id}}
+  - name: measurement
+    columns:
+      - name: measurement_id
+        data_tests:
+          - unique
+          - not_null
+      - name: person_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('person'), field: person_id}}
+      - name: visit_occurrence_id
+        data_tests:
+          - relationships: {arguments: {to: ref('visit_occurrence'), field: visit_occurrence_id}}
+  - name: observation
+    columns:
+      - name: observation_id
+        data_tests:
+          - unique
+          - not_null
+      - name: person_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('person'), field: person_id}}
+      - name: visit_occurrence_id
+        data_tests:
+          - relationships: {arguments: {to: ref('visit_occurrence'), field: visit_occurrence_id}}
+  - name: death
+    columns:
+      - name: person_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('person'), field: person_id}}
+  - name: location
+    columns:
+      - name: location_id
+        data_tests:
+          - unique
+          - not_null
+  - name: care_site
+    columns:
+      - name: care_site_id
+        data_tests:
+          - unique
+          - not_null
+  - name: episode
+    columns:
+      - name: episode_id
+        data_tests:
+          - unique
+          - not_null
+      - name: person_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('person'), field: person_id}}
+  - name: metadata
+    columns:
+      - name: metadata_id
+        data_tests:
+          - unique
+          - not_null
+  - name: episode_event
+    columns:
+      - name: episode_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('episode'), field: episode_id}}
+      - name: event_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('drug_exposure'), field: drug_exposure_id}}

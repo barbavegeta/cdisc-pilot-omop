@@ -21,7 +21,7 @@ block,table,block_source,field,source_variables,vocabulary,concepts,rule
 3,care_site,DM,location_id,DM.COUNTRY,,,1
 4,observation_period,"DM, SV and all dated domains",observation_period_id,DM.USUBJID,,,surrogate key
 4,observation_period,"DM, SV and all dated domains",person_id,DM.USUBJID,,,lookup
-4,observation_period,"DM, SV and all dated domains",observation_period_start_date,SV.SVSTDTC,,,first SV visit date (C7)
+4,observation_period,"DM, SV and all dated domains",observation_period_start_date,"SV.SVSTDTC, LB.LBDTC, VS.VSDTC, QS.QSDTC, SC.SCDTC, EX.EXSTDTC, DS.DSSTDTC",,,earliest date recorded at a study visit (C7)
 4,observation_period,"DM, SV and all dated domains",observation_period_end_date,DM.RFPENDTC,,,later of RFPENDTC and the last dated study record (C7)
 4,observation_period,"DM, SV and all dated domains",period_type_concept_id,,,32809,32809
 5,visit_occurrence,SV,visit_occurrence_id,"SV.USUBJID, SV.VISITNUM",,,surrogate key
@@ -113,7 +113,6 @@ block,table,block_source,field,source_variables,vocabulary,concepts,rule
 13,drug_exposure,CM,drug_source_value,CM.CMTRT,,,copied
 13,drug_exposure,CM,drug_source_concept_id,CM.CMDECOD,WHODrug,,0: WHODrug has no OMOP vocabulary (licensing gap)
 13,drug_exposure,CM,dose_unit_source_value,CM.CMDOSU,,,copied
-13,drug_exposure,CM,visit_occurrence_id,CM.VISITNUM,,,C4 (the visit at which the medication was recorded)
 14,measurement,LB,measurement_id,"LB.USUBJID, LB.LBSEQ",,,surrogate key
 14,measurement,LB,person_id,LB.USUBJID,,,lookup
 14,measurement,LB,measurement_concept_id,"LB.LBTESTCD, LB.LBCAT, LB.LBSTRESU",LOINC,,"reviewed crosswalk of the 43 test codes to LOINC, built from the Athena LOINC table: component from LBTEST, property from the SI unit (mmol/L -> Moles/volume, g/L -> Mass/volume, U/L -> Catalytic activity/volume, GI/L -> Number/volume), system Ser/Plas for chemistry, Bld for haematology, Urine for urinalysis; 0 if none fits"

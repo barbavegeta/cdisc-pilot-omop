@@ -1,0 +1,76 @@
+concept_id,concept_name,vocabulary_id,concept_code,domain_id,concept_class_id,standard_concept
+8507,MALE,Gender,M,Gender,Gender,S
+8532,FEMALE,Gender,F,Gender,Gender,S
+8527,White,Race,5,Race,Race,S
+8516,Black or African American,Race,3,Race,Race,S
+8657,American Indian or Alaska Native,Race,1,Race,Race,S
+8515,Asian,Race,2,Race,Race,S
+38003563,Hispanic or Latino,Ethnicity,Hispanic,Ethnicity,Ethnicity,S
+38003564,Not Hispanic or Latino,Ethnicity,Not Hispanic,Ethnicity,Ethnicity,S
+4330442,United States of America,SNOMED,223688001,Geography,Location,S
+9202,Outpatient Visit,Visit,OP,Visit,Visit,S
+722455,Telehealth,Visit,OMOP5556618,Visit,Visit,S
+32809,Case Report Form,Type Concept,OMOP4976882,Type Concept,Type Concept,S
+32856,Lab,Type Concept,OMOP4976929,Type Concept,Type Concept,S
+32880,Standard algorithm,Type Concept,OMOP4976953,Type Concept,Type Concept,S
+1735454,xanomeline,RxNorm,2694828,Drug,Ingredient,S
+19047135,placebo,RxNorm,8375,Drug,Ingredient,S
+4262099,Transdermal,SNOMED,45890007,Route,Qualifier Value,S
+4132161,Oral,SNOMED,26643006,Route,Qualifier Value,S
+4263689,Topical,SNOMED,6064005,Route,Qualifier Value,S
+4184451,Ophthalmic,SNOMED,54485002,Route,Qualifier Value,S
+40486069,Respiratory tract,SNOMED,447694001,Route,Qualifier Value,S
+4302612,Intramuscular,SNOMED,78421000,Route,Qualifier Value,S
+4142048,Subcutaneous,SNOMED,34206005,Route,Qualifier Value,S
+4262914,Nasal,SNOMED,46713006,Route,Qualifier Value,S
+4057765,Vaginal,SNOMED,16857009,Route,Qualifier Value,S
+4292110,Sublingual,SNOMED,37839007,Route,Qualifier Value,S
+4171047,Intravenous,SNOMED,47625008,Route,Qualifier Value,S
+4023156,Otic,SNOMED,10547007,Route,Qualifier Value,S
+4290759,Rectal,SNOMED,37161004,Route,Qualifier Value,S
+3035856,Systolic blood pressure--standing,LOINC,8460-8,Measurement,Clinical Observation,S
+3009395,Systolic blood pressure--supine,LOINC,8461-6,Measurement,Clinical Observation,S
+3019962,Diastolic blood pressure--standing,LOINC,8454-1,Measurement,Clinical Observation,S
+3013940,Diastolic blood pressure--supine,LOINC,8455-8,Measurement,Clinical Observation,S
+40771526,Heart rate --standing,LOINC,69001-6,Measurement,Clinical Observation,S
+40771524,Heart rate --supine,LOINC,68999-2,Measurement,Clinical Observation,S
+3006322,Oral temperature,LOINC,8331-1,Measurement,Clinical Observation,S
+3025163,Tympanic membrane temperature,LOINC,8333-7,Measurement,Clinical Observation,S
+3020891,Body temperature,LOINC,8310-5,Measurement,Clinical Observation,S
+3025315,Body weight,LOINC,29463-7,Measurement,Clinical Observation,S
+3036277,Body height,LOINC,8302-2,Measurement,Clinical Observation,S
+8876,millimeter mercury column,UCUM,mm[Hg],Unit,Unit,S
+8541,per minute,UCUM,/min,Unit,Unit,S
+586323,degree Celsius,UCUM,Cel,Unit,Unit,S
+9529,kilogram,UCUM,kg,Unit,Unit,S
+8582,centimeter,UCUM,cm,Unit,Unit,S
+8555,second,UCUM,s,Unit,Unit,S
+4157231,Alzheimer's Disease Assessment Scale,SNOMED,273269001,Measurement,Staging / Scales,S
+42528764,Years of education [#] - Reported,LOINC,82590-1,Observation,Clinical Observation,S
+43054928,Medical history [RHEA],LOINC,72185-2,Observation,Survey,S
+1988572,Condition severity,LOINC,99499-6,Observation,Clinical Observation,S
+4181873,Date of onset,SNOMED,298059007,Observation,Observable Entity,S
+4116992,Mild,SNOMED,255604002,Observation,Qualifier Value,S
+37165778,Moderate,SNOMED,1255665007,Meas Value,Qualifier Value,S
+4087703,Severe,SNOMED,24484000,Observation,Qualifier Value,S
+4188539,Yes,SNOMED,373066001,Meas Value,Qualifier Value,S
+4188540,No,SNOMED,373067005,Meas Value,Qualifier Value,S
+37109701,Resolved,SNOMED,723506003,Meas Value,Qualifier Value,S
+4137183,Unresolved,SNOMED,263921008,Meas Value,Qualifier Value,S
+4163278,Fatal,SNOMED,399166001,Observation,Qualifier Value,S
+37017402,Entered into drug clinical trial,SNOMED,713670002,Observation,Clinical Finding,S
+618771,Clinical trial arm,SNOMED,876783001,Observation,Observable Entity,S
+40482840,Completion of clinical trial,SNOMED,443729008,Observation,Clinical Finding,S
+40480675,Does not meet eligibility criteria for clinical trial,SNOMED,444734003,Observation,Clinical Finding,S
+44811247,Lost to clinical trial follow-up,SNOMED,873211000000106,Observation,Clinical Finding,S
+4087907,Patient withdrawn from trial,SNOMED,185924006,Observation,Clinical Finding,S
+32531,Treatment Regimen,Episode,OMOP4822256,Episode,Treatment,S
+1147127,condition_occurrence.condition_occurrence_id,CDM,CDM183,Metadata,Field,S
+1147165,observation.observation_id,CDM,CDM221,Metadata,Field,S
+1147094,drug_exposure.drug_exposure_id,CDM,CDM150,Metadata,Field,S
+1147314,person,CDM,CDM370,Metadata,Table,S
+756265,OMOP CDM Version 5.4.0,CDM,CDM v5.4.0,Metadata,CDM,S
+19,Condition,Domain,OMOP generated,Metadata,Domain,
+27,Observation,Domain,OMOP generated,Metadata,Domain,
+45754811,Causes (SNOMED),Relationship,OMOP generated,Metadata,Relationship,
+45754810,Caused by (SNOMED),Relationship,OMOP generated,Metadata,Relationship,

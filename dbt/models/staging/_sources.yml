@@ -1,0 +1,39 @@
+version: 2
+
+sources:
+  - name: sdtm
+    description: CDISC Pilot 01 SDTM datasets as submitted (loaded by `cdisc-omop load-sdtm`; blank text is NULL).
+    schema: sdtm
+    tables:
+      - {name: dm}
+      - {name: sv}
+      - {name: ae}
+      - {name: mh}
+      - {name: cm}
+      - {name: ex}
+      - {name: lb}
+      - {name: vs}
+      - {name: qs}
+      - {name: sc}
+      - {name: ds}
+      - {name: se}
+      - {name: relrec}
+      - {name: suppdm}
+      - {name: suppds}
+      - {name: ts}
+      - {name: ti}
+      - {name: load_info}
+  - name: vocab
+    description: OMOP vocabulary tables from Athena (`cdisc-omop vocab`) or the CI stub (`cdisc-omop vocab-stub`).
+    schema: vocab
+    tables:
+      - {name: concept}
+      - {name: vocabulary}
+      - {name: domain}
+      - {name: concept_class}
+      - {name: relationship}
+      - {name: concept_relationship}
+      - {name: concept_ancestor}
+      - {name: concept_synonym}
+      - {name: drug_strength}
+      - {name: load_info}
