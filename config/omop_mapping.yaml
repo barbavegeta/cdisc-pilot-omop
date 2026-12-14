@@ -13,9 +13,11 @@ meta:
     OHDSI/CommonDataModel tag v5.4.3 (commit 746a15e0fb36a95ba6cc0993737f1273bbad92f2),
     inst/csv/OMOP_CDMv5.4_Field_Level.csv, git blob SHA-1 fdec16107fba2a45c3ec360ef84c0d837a43998b, Apache-2.0
   concepts_checked: >-
-    2026-12-13 on the public OHDSI WebAPI (api.ohdsi.org, vocabulary release v5.0 27-FEB-25). The build checks
-    every fixed concept again against the Athena download in data/vocab/ and stops on any that is missing,
-    invalid or non-standard.
+    2026-12-14 on the public OHDSI WebAPI (api.ohdsi.org, vocabulary release v5.0 27-FEB-25): every fixed
+    concept is valid with the listed vocabulary and code. The build checks them again against the Athena
+    download in data/vocab/ and stops on any that is missing, invalid or non-standard, except the Domain and
+    Relationship concepts (19, 27, 45754810, 45754811), which are non-standard by design.
+  decisions_approved: "2026-12-14"
   custom_vocabulary:
     vocabulary_id: CDISCPILOT01
     first_concept_id: 2000000001
@@ -35,13 +37,15 @@ conventions:
       OMOP requires full dates. Start dates: a missing day becomes the 1st (as the pilot ADAE does for ASTDT),
       a missing month becomes January. End dates: the last day of the month, or 31 December. Death dates:
       the same as end dates (Themis death_month_day). A record whose required date is missing altogether is
-      not loaded and is counted as lost. The imputation flag has no OMOP field (see no_home).
+      not loaded and is counted as lost. OMOP has no field for an imputation flag; the lineage table (C3)
+      keeps the original SDTM date strings, so every imputed date can be identified.
   - id: C3
     topic: Identifiers
     rule: >-
-      Surrogate integer keys, assigned in a fixed order (USUBJID, then the source sequence variable). The SDTM
-      keys (USUBJID, --SEQ) go to a lineage table outside the CDM schema, so every OMOP row traces to its
-      source record.
+      Surrogate integer keys, assigned in a fixed order (USUBJID, then the source sequence variable). A lineage
+      table outside the CDM schema holds, for every OMOP row, its SDTM keys (USUBJID, --SEQ) and the original
+      SDTM date strings it was built from (--STDTC, --ENDTC, --DTC, as collected, partial dates included), so
+      every OMOP row traces to its source record and every imputed date is identifiable (D3).
   - id: C4
     topic: Visits
     rule: >-
@@ -57,8 +61,8 @@ conventions:
   - id: C6
     topic: Linked attributes
     rule: >-
-      Attributes with no field of their own (AE severity, seriousness, causality, outcome; MH severity; the
-      SUPPDS entry-criteria flag) become observation records pointing at their parent record through
+      Attributes with no field of their own (AE severity, seriousness, causality, outcome; MH severity and
+      onset date; the SUPPDS entry-criteria flag) become observation records pointing at their parent record through
       observation_event_id and obs_event_field_concept_id (1147127 condition_occurrence.condition_occurrence_id,
       1147165 observation.observation_id; CDM v5.4 field concepts).
   - id: C7
@@ -66,45 +70,51 @@ conventions:
     rule: >-
       One period per person, from the first SV visit date (screening visit 1; DM.RFICDTC is empty) to the
       later of DM.RFPENDTC and the last dated study record (SV, EX, DS, LB, VS, QS, AE end), death included.
-      Medical history and medication starts before the period stay where the conventions put them (D2, D4).
+      Medical history onset dates and medication starts before the period stay where the conventions put them
+      (D2, D4).
 
 decisions:
   - id: D1
     question: Load the 52 screen failures as persons?
-    recommended: >-
+    approved: >-
       Yes. Each has only DM, one screening visit (SV), the screen-failure disposition (DS, mapped to 40480675)
       and the screening element (SE), but keeping them keeps the screened population (306) and the
       screen-failure count in OMOP. Analyses select randomised subjects through the cohorts.
     alternative: Load only the 254 randomised subjects.
   - id: D2
     question: Where does medical history (MH) go?
-    recommended: >-
+    approved: >-
       CDM v5.4 convention: observation 43054928 'Medical history', observation_date = the person's
       observation_period_start_date, value_as_concept_id = the condition (SNOMED). The onset date (MHSTDTC,
-      known for 959 of 1,818 records, 648 of them partial) is lost.
+      known for 959 of 1,818 records, 648 of them partial) is kept in a linked observation 4181873 'Date of
+      onset' dated at the onset (C6), with the date as collected in value_as_string.
     alternative: >-
       condition_occurrence at the imputed onset date (Themis allows records outside the observation period);
       keeps the onset date but conflicts with the CDM convention.
   - id: D3
-    question: Which day to impute in partial dates (AE 26 starts, CM 5,454 starts and 4 ends)?
-    recommended: >-
+    question: Which day to impute in partial dates (AE 26 starts, CM 5,454 starts and 4 ends, MH 648 onsets)?
+    approved: >-
       Earliest possible date for starts (day 1, January), latest for ends and death (C2). Consistent with the
-      pilot ADAE's day rule; the step 5 audit counts every imputed date.
+      pilot ADAE's day rule. The lineage table keeps the original date strings (C3), so the build and the
+      step 5 audit can flag every imputed date.
     alternative: Mid-point (15th of the month, 1 July).
   - id: D4
     question: What end date for concomitant medications without one (CMENDTC missing in 6,812 of 7,510)?
-    recommended: >-
+    approved: >-
       The person's observation_period_end_date: a medication recorded without a stop date on the CM form is
       read as ongoing at the end of the study.
     alternative: >-
       Themis rule for administration records: end date = start date (one-day exposures).
   - id: D5
     question: Which QS records get a standard concept?
-    recommended: >-
+    approved: >-
       Only the ADAS-Cog (11) total (ACTOT) -> 4157231 'Alzheimer's Disease Assessment Scale', recorded as an
       approximation (the scale, not its 11-item cognitive subscale). The 135 other QS test codes (ADAS-Cog
       items, CIBIC+, NPI-X, DAD, MMSE items, Hachinski items) have no standard concept: concept 0 with a
-      custom source concept. NPI-X is not mapped to the NPI-Q concept (a different instrument).
+      custom source concept. Checked on the OHDSI vocabulary: the MMSE and Hachinski total-score concepts
+      (LOINC 72106-8, SNOMED 273499007) do not apply, because the pilot records item scores only; the Nebraska
+      Lexicon MMSE item concepts are single yes/no questions, while each pilot item combines several; the
+      NPI concepts are for the NPI-Q, a different instrument from the NPI-X; DAD and CIBIC+ have none.
     alternative: Concept 0 for ACTOT as well, so that no QS record carries an approximate concept.
 
 fixed_concepts:
@@ -158,6 +168,7 @@ fixed_concepts:
   - {concept_id: 42528764, name: "Years of education [#] - Reported", vocabulary: LOINC, code: 82590-1}
   - {concept_id: 43054928, name: "Medical history [RHEA]", vocabulary: LOINC, code: 72185-2}
   - {concept_id: 1988572, name: Condition severity, vocabulary: LOINC, code: 99499-6}
+  - {concept_id: 4181873, name: Date of onset, vocabulary: SNOMED, code: "298059007"}
   - {concept_id: 4116992, name: Mild, vocabulary: SNOMED, code: "255604002"}
   - {concept_id: 37165778, name: Moderate, vocabulary: SNOMED, code: "1255665007"}
   - {concept_id: 4087703, name: Severe, vocabulary: SNOMED, code: "24484000"}
@@ -337,6 +348,19 @@ mappings:
       - {field: observation_date, rule: "date of the parent MH observation"}
       - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
       - {field: value_as_concept_id, from: [MH.MHSEV], concepts: [4116992, 37165778, 4087703], rule: "as AESEV"}
+      - {field: observation_event_id, from: [MH.MHSEQ], rule: "observation_id of the MH record"}
+      - {field: obs_event_field_concept_id, concepts: [1147165], rule: "1147165"}
+
+  - table: observation
+    source: MH onset date (D2, C6)
+    records: one per MH record with an onset date (959 of 1,818; 648 partial)
+    fields:
+      - {field: observation_id, from: [MH.MHSEQ], rule: surrogate key}
+      - {field: person_id, from: [MH.USUBJID], rule: lookup}
+      - {field: observation_concept_id, concepts: [4181873], rule: "4181873 Date of onset"}
+      - {field: observation_date, from: [MH.MHSTDTC], rule: "the onset date; partial dates completed as start dates (C2): 517 year only, 131 year and month"}
+      - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: value_as_string, from: [MH.MHSTDTC], rule: "MHSTDTC as collected (e.g. '1998' or '1998-06'), so a partial onset stays visible in OMOP"}
       - {field: observation_event_id, from: [MH.MHSEQ], rule: "observation_id of the MH record"}
       - {field: obs_event_field_concept_id, concepts: [1147165], rule: "1147165"}
 
@@ -628,15 +652,13 @@ no_home:
     handling: cohort
     detail: Each population is a cohort_definition with its rule as description; members are cohort rows.
   - item: Imputed dates and imputation flags
-    sources: [AE.AESTDTC, CM.CMSTDTC, CM.CMENDTC]
-    handling: documented loss (flag)
+    sources: [AE.AESTDTC, CM.CMSTDTC, CM.CMENDTC, MH.MHSTDTC]
+    handling: lineage table outside the CDM (C3)
     detail: >-
-      Partial dates are completed (C2) because OMOP dates are full dates; that a date was imputed, and which
-      part, is lost. The step 5 audit counts the records.
-  - item: Medical history onset dates
-    sources: [MH.MHSTDTC]
-    handling: documented loss (D2)
-    detail: MH is dated at the start of the observation period by convention; onset dates (959 known) are lost.
+      Partial dates are completed (C2) because OMOP dates are full dates, and the OMOP tables do not mark them
+      as imputed (MH onset dates excepted: their linked observation keeps the date as collected). The lineage
+      table keeps the original date string of every loaded record, so the build and the step 5 audit flag
+      each imputed date: AE 26 starts, CM 5,454 starts and 4 ends, MH 648 onsets.
   - item: MedDRA hierarchy
     sources: [AE.AELLT, AE.AELLTCD, AE.AEPTCD, AE.AEHLT, AE.AEHLTCD, AE.AEHLGT, AE.AEHLGTCD, AE.AEBODSYS, AE.AEBDSYCD, AE.AESOC, AE.AESOCCD, MH.MHLLT, MH.MHHLT, MH.MHHLGT, MH.MHBODSYS]
     handling: documented loss (licensing gap)

@@ -6,32 +6,32 @@ used is in the fixed-concept list, and that every SDTM variable in define.xml is
 OMOP (with its handling), or is dropped with a reason.
 
 - CDM field list: OHDSI/CommonDataModel tag v5.4.3 (commit 746a15e0fb36a95ba6cc0993737f1273bbad92f2), inst/csv/OMOP_CDMv5.4_Field_Level.csv, git blob SHA-1 fdec16107fba2a45c3ec360ef84c0d837a43998b, Apache-2.0
-- Concepts: 2026-12-13 on the public OHDSI WebAPI (api.ohdsi.org, vocabulary release v5.0 27-FEB-25). The build checks every fixed concept again against the Athena download in data/vocab/ and stops on any that is missing, invalid or non-standard.
+- Concepts: 2026-12-14 on the public OHDSI WebAPI (api.ohdsi.org, vocabulary release v5.0 27-FEB-25): every fixed concept is valid with the listed vocabulary and code. The build checks them again against the Athena download in data/vocab/ and stops on any that is missing, invalid or non-standard, except the Domain and Relationship concepts (19, 27, 45754810, 45754811), which are non-standard by design.
 - Custom concepts: vocabulary `CDISCPILOT01`, IDs from 2,000,000,001. Custom concepts are non-standard (standard_concept NULL) and are used only in *_source_concept_id fields (OHDSI CDM conventions, customConcepts.html). Where OMOP has no standard concept the standard field is 0.
-- Result: 218 field mappings into 17 OMOP tables; 313 SDTM variables accounted for; 74 fixed concepts.
+- Result: 226 field mappings into 17 OMOP tables; 313 SDTM variables accounted for; 75 fixed concepts.
 - ADaM datasets are not mapped: the OMOP build reads SDTM only, and step 5 compares analyses run both ways.
 
-## 1. Decisions for approval
+## 1. Decisions (approved 2026-12-14)
 
-| id | question | recommended | alternative |
+| id | question | approved | alternative not taken |
 |---|---|---|---|
 | D1 | Load the 52 screen failures as persons? | Yes. Each has only DM, one screening visit (SV), the screen-failure disposition (DS, mapped to 40480675) and the screening element (SE), but keeping them keeps the screened population (306) and the screen-failure count in OMOP. Analyses select randomised subjects through the cohorts. | Load only the 254 randomised subjects. |
-| D2 | Where does medical history (MH) go? | CDM v5.4 convention: observation 43054928 'Medical history', observation_date = the person's observation_period_start_date, value_as_concept_id = the condition (SNOMED). The onset date (MHSTDTC, known for 959 of 1,818 records, 648 of them partial) is lost. | condition_occurrence at the imputed onset date (Themis allows records outside the observation period); keeps the onset date but conflicts with the CDM convention. |
-| D3 | Which day to impute in partial dates (AE 26 starts, CM 5,454 starts and 4 ends)? | Earliest possible date for starts (day 1, January), latest for ends and death (C2). Consistent with the pilot ADAE's day rule; the step 5 audit counts every imputed date. | Mid-point (15th of the month, 1 July). |
+| D2 | Where does medical history (MH) go? | CDM v5.4 convention: observation 43054928 'Medical history', observation_date = the person's observation_period_start_date, value_as_concept_id = the condition (SNOMED). The onset date (MHSTDTC, known for 959 of 1,818 records, 648 of them partial) is kept in a linked observation 4181873 'Date of onset' dated at the onset (C6), with the date as collected in value_as_string. | condition_occurrence at the imputed onset date (Themis allows records outside the observation period); keeps the onset date but conflicts with the CDM convention. |
+| D3 | Which day to impute in partial dates (AE 26 starts, CM 5,454 starts and 4 ends, MH 648 onsets)? | Earliest possible date for starts (day 1, January), latest for ends and death (C2). Consistent with the pilot ADAE's day rule. The lineage table keeps the original date strings (C3), so the build and the step 5 audit can flag every imputed date. | Mid-point (15th of the month, 1 July). |
 | D4 | What end date for concomitant medications without one (CMENDTC missing in 6,812 of 7,510)? | The person's observation_period_end_date: a medication recorded without a stop date on the CM form is read as ongoing at the end of the study. | Themis rule for administration records: end date = start date (one-day exposures). |
-| D5 | Which QS records get a standard concept? | Only the ADAS-Cog (11) total (ACTOT) -> 4157231 'Alzheimer's Disease Assessment Scale', recorded as an approximation (the scale, not its 11-item cognitive subscale). The 135 other QS test codes (ADAS-Cog items, CIBIC+, NPI-X, DAD, MMSE items, Hachinski items) have no standard concept: concept 0 with a custom source concept. NPI-X is not mapped to the NPI-Q concept (a different instrument). | Concept 0 for ACTOT as well, so that no QS record carries an approximate concept. |
+| D5 | Which QS records get a standard concept? | Only the ADAS-Cog (11) total (ACTOT) -> 4157231 'Alzheimer's Disease Assessment Scale', recorded as an approximation (the scale, not its 11-item cognitive subscale). The 135 other QS test codes (ADAS-Cog items, CIBIC+, NPI-X, DAD, MMSE items, Hachinski items) have no standard concept: concept 0 with a custom source concept. Checked on the OHDSI vocabulary: the MMSE and Hachinski total-score concepts (LOINC 72106-8, SNOMED 273499007) do not apply, because the pilot records item scores only; the Nebraska Lexicon MMSE item concepts are single yes/no questions, while each pilot item combines several; the NPI concepts are for the NPI-Q, a different instrument from the NPI-X; DAD and CIBIC+ have none. | Concept 0 for ACTOT as well, so that no QS record carries an approximate concept. |
 
 ## 2. Conventions
 
 | id | topic | rule |
 |---|---|---|
 | C1 | Record type | *_type_concept_id = 32809 Case Report Form for collected data, 32856 Lab for central laboratory results (LB), 32880 Standard algorithm for records derived in SDTM (QSDRVFL = Y) and for cohort definitions. |
-| C2 | Partial dates (decision D3) | OMOP requires full dates. Start dates: a missing day becomes the 1st (as the pilot ADAE does for ASTDT), a missing month becomes January. End dates: the last day of the month, or 31 December. Death dates: the same as end dates (Themis death_month_day). A record whose required date is missing altogether is not loaded and is counted as lost. The imputation flag has no OMOP field (see no_home). |
-| C3 | Identifiers | Surrogate integer keys, assigned in a fixed order (USUBJID, then the source sequence variable). The SDTM keys (USUBJID, --SEQ) go to a lineage table outside the CDM schema, so every OMOP row traces to its source record. |
+| C2 | Partial dates (decision D3) | OMOP requires full dates. Start dates: a missing day becomes the 1st (as the pilot ADAE does for ASTDT), a missing month becomes January. End dates: the last day of the month, or 31 December. Death dates: the same as end dates (Themis death_month_day). A record whose required date is missing altogether is not loaded and is counted as lost. OMOP has no field for an imputation flag; the lineage table (C3) keeps the original SDTM date strings, so every imputed date can be identified. |
+| C3 | Identifiers | Surrogate integer keys, assigned in a fixed order (USUBJID, then the source sequence variable). A lineage table outside the CDM schema holds, for every OMOP row, its SDTM keys (USUBJID, --SEQ) and the original SDTM date strings it was built from (--STDTC, --ENDTC, --DTC, as collected, partial dates included), so every OMOP row traces to its source record and every imputed date is identifiable (D3). |
 | C4 | Visits | Records with VISITNUM link to visit_occurrence on (USUBJID, VISITNUM); AE and CM records carry no visit. |
 | C5 | Domain routing | AE, MH and CM terms are mapped by text, because the pilot's MedDRA codes are empty and WHODrug has no OMOP vocabulary. Match: case-insensitive exact match of the term to a standard concept's name or synonym (SNOMED for AE and MH; RxNorm or RxNorm Extension ingredient for CM), then manual review of the rest, recorded in a reviewed crosswalk file. Unmatched terms get concept 0. A record goes to the table of its standard concept's domain (an AE term mapping to an Observation-domain concept goes to observation). |
-| C6 | Linked attributes | Attributes with no field of their own (AE severity, seriousness, causality, outcome; MH severity; the SUPPDS entry-criteria flag) become observation records pointing at their parent record through observation_event_id and obs_event_field_concept_id (1147127 condition_occurrence.condition_occurrence_id, 1147165 observation.observation_id; CDM v5.4 field concepts). |
-| C7 | Observation period | One period per person, from the first SV visit date (screening visit 1; DM.RFICDTC is empty) to the later of DM.RFPENDTC and the last dated study record (SV, EX, DS, LB, VS, QS, AE end), death included. Medical history and medication starts before the period stay where the conventions put them (D2, D4). |
+| C6 | Linked attributes | Attributes with no field of their own (AE severity, seriousness, causality, outcome; MH severity and onset date; the SUPPDS entry-criteria flag) become observation records pointing at their parent record through observation_event_id and obs_event_field_concept_id (1147127 condition_occurrence.condition_occurrence_id, 1147165 observation.observation_id; CDM v5.4 field concepts). |
+| C7 | Observation period | One period per person, from the first SV visit date (screening visit 1; DM.RFICDTC is empty) to the later of DM.RFPENDTC and the last dated study record (SV, EX, DS, LB, VS, QS, AE end), death included. Medical history onset dates and medication starts before the period stay where the conventions put them (D2, D4). |
 
 ## 3. Mappings by OMOP table
 
@@ -182,7 +182,22 @@ Records: one per MH record with MHSEV (858)
 | observation_event_id | MH.MHSEQ |  | observation_id of the MH record |
 | obs_event_field_concept_id |  |  | 1147165 |
 
-### 3.11 drug_exposure <- EX
+### 3.11 observation <- MH onset date (D2, C6)
+
+Records: one per MH record with an onset date (959 of 1,818; 648 partial)
+
+| OMOP field | source | vocabulary | rule |
+|---|---|---|---|
+| observation_id | MH.MHSEQ |  | surrogate key |
+| person_id | MH.USUBJID |  | lookup |
+| observation_concept_id |  |  | 4181873 Date of onset |
+| observation_date | MH.MHSTDTC |  | the onset date; partial dates completed as start dates (C2): 517 year only, 131 year and month |
+| observation_type_concept_id |  |  | 32809 |
+| value_as_string | MH.MHSTDTC |  | MHSTDTC as collected (e.g. '1998' or '1998-06'), so a partial onset stays visible in OMOP |
+| observation_event_id | MH.MHSEQ |  | observation_id of the MH record |
+| obs_event_field_concept_id |  |  | 1147165 |
+
+### 3.12 drug_exposure <- EX
 
 Records: one per EX record (591)
 
@@ -205,7 +220,7 @@ Records: one per EX record (591)
 | dose_unit_source_value | EX.EXDOSU |  | copied |
 | visit_occurrence_id | EX.VISITNUM |  | C4 |
 
-### 3.12 drug_exposure <- CM
+### 3.13 drug_exposure <- CM
 
 Records: one per CM record with a start date (7,489 of 7,510; 21 have no CMSTDTC)
 
@@ -226,7 +241,7 @@ Records: one per CM record with a start date (7,489 of 7,510; 21 have no CMSTDTC
 | dose_unit_source_value | CM.CMDOSU |  | copied |
 | visit_occurrence_id | CM.VISITNUM |  | C4 (the visit at which the medication was recorded) |
 
-### 3.13 measurement <- LB
+### 3.14 measurement <- LB
 
 Records: one per LB record with a result (59,580)
 
@@ -250,7 +265,7 @@ Records: one per LB record with a result (59,580)
 | unit_source_value | LB.LBSTRESU |  | copied |
 | value_source_value | LB.LBORRES |  | the result as collected |
 
-### 3.14 measurement <- VS
+### 3.15 measurement <- VS
 
 Records: one per VS record with a result (29,635; the 8 'NOT DONE' records have none)
 
@@ -268,7 +283,7 @@ Records: one per VS record with a result (29,635; the 8 'NOT DONE' records have 
 | unit_source_value | VS.VSSTRESU |  | copied |
 | value_source_value | VS.VSORRES |  | the result as collected |
 
-### 3.15 measurement <- QS (D5)
+### 3.16 measurement <- QS (D5)
 
 Records: one per QS record (121,749)
 
@@ -287,7 +302,7 @@ Records: one per QS record (121,749)
 | unit_source_value | QS.QSSTRESU |  | copied |
 | value_source_value | QS.QSORRES |  | the answer as collected |
 
-### 3.16 observation <- SC
+### 3.17 observation <- SC
 
 Records: one per SC record (254)
 
@@ -302,7 +317,7 @@ Records: one per SC record (254)
 | observation_source_value | SC.SCTESTCD |  | copied |
 | value_source_value | SC.SCORRES |  | copied |
 
-### 3.17 observation <- DS disposition events, SUPPDS
+### 3.18 observation <- DS disposition events, SUPPDS
 
 Records: one per DSCAT = DISPOSITION EVENT record (306), plus one per SUPPDS ENTCRIT record (3). The 290 OTHER EVENT records (final lab visit, final retrieval visit) are protocol milestones already present as visits and are not loaded
 
@@ -321,7 +336,7 @@ Records: one per DSCAT = DISPOSITION EVENT record (306), plus one per SUPPDS ENT
 | observation_event_id | SUPPDS.IDVAR, SUPPDS.IDVARVAL |  | ENTCRIT records: observation_id of the DS record |
 | obs_event_field_concept_id |  |  | ENTCRIT records: 1147165 |
 
-### 3.18 observation <- DM (enrolment and arm)
+### 3.19 observation <- DM (enrolment and arm)
 
 Records: enrolment: one per subject (306); arm: planned and actual, one each per randomised subject (2 x 254)
 
@@ -337,7 +352,7 @@ Records: enrolment: one per subject (306); arm: planned and actual, one each per
 | observation_source_value | DM.ARMCD, DM.ACTARMCD |  | arm: ARMCD or ACTARMCD |
 | observation_source_concept_id | DM.ARMCD | CDISCPILOT01 | arm: custom concept per arm |
 
-### 3.19 fact_relationship <- RELREC
+### 3.20 fact_relationship <- RELREC
 
 Records: two per AE-DS pair (278): RELREC links each of 95 DS records to the 1 to 4 AEs (139) that led to discontinuation
 
@@ -349,7 +364,7 @@ Records: two per AE-DS pair (278): RELREC links each of 95 DS records to the 1 t
 | fact_id_2 | RELREC.RELID |  | the other record of the same RELID |
 | relationship_concept_id |  |  | AE -> DS 45754811 Causes; DS -> AE 45754810 Caused by |
 
-### 3.20 episode <- SE (treatment elements)
+### 3.21 episode <- SE (treatment elements)
 
 Records: one per SE record with ETCD PBO, LO, HIS, HIM or HIE (356)
 
@@ -366,7 +381,7 @@ Records: one per SE record with ETCD PBO, LO, HIS, HIM or HIE (356)
 | episode_source_value | SE.ETCD, SE.ELEMENT |  | ETCD |
 | episode_source_concept_id | SE.ETCD | CDISCPILOT01 | custom concept per element (keeps the 54 / 81 / 54 mg high-dose titration steps) |
 
-### 3.21 episode_event <- EX, SE
+### 3.22 episode_event <- EX, SE
 
 Records: one per drug_exposure (EX) inside a treatment episode
 
@@ -376,7 +391,7 @@ Records: one per drug_exposure (EX) inside a treatment episode
 | event_id | EX.EXSEQ |  | drug_exposure_id |
 | episode_event_field_concept_id |  |  | 1147094 |
 
-### 3.22 cohort_definition <- SUPPDM, DM
+### 3.23 cohort_definition <- SUPPDM, DM
 
 Records: 9: populations ITT, SAFETY, EFFICACY, COMPLT8, COMPLT16, COMPLT24 (SUPPDM) and the 3 planned arms
 
@@ -388,7 +403,7 @@ Records: 9: populations ITT, SAFETY, EFFICACY, COMPLT8, COMPLT16, COMPLT24 (SUPP
 | definition_type_concept_id |  |  | 32880 |
 | subject_concept_id |  |  | 1147314 person |
 
-### 3.23 cohort <- SUPPDM, DM (results schema)
+### 3.24 cohort <- SUPPDM, DM (results schema)
 
 Records: one per subject in each population (QVAL = Y) or planned arm
 
@@ -399,7 +414,7 @@ Records: one per subject in each population (QVAL = Y) or planned arm
 | cohort_start_date | DM.RFSTDTC |  | RFSTDTC |
 | cohort_end_date |  |  | observation_period_end_date |
 
-### 3.24 cdm_source <- TS, sources.yaml
+### 3.25 cdm_source <- TS, sources.yaml
 
 Records: one row
 
@@ -416,7 +431,7 @@ Records: one row
 | source_description | TS.TSPARM |  | indication, phase, design and treatments from TS |
 | source_documentation_reference |  |  | URL of the CDISC repository at the pinned commit |
 
-### 3.25 metadata <- TS, TI
+### 3.26 metadata <- TS, TI
 
 Records: one per TS record (33) and per TI criterion (31)
 
@@ -439,8 +454,7 @@ Records: one per TS record (33) and per TI criterion (31)
 | Reference dates | DM.RFENDTC, DM.RFXSTDTC, DM.RFXENDTC | documented loss (derivable) | First and last exposure dates are in drug_exposure; RFENDTC is not stored. |
 | Baseline and analysis flags | LB.LBBLFL, VS.VSBLFL, QS.QSBLFL, SUPPAE.*, SUPPLB.* | documented loss (derivable by rule) | Baseline flags (--BLFL), the SDTM treatment-emergent flag (SUPPAE AETRTEM), the lab endpoint flag and the result/upper-limit ratio (SUPPLB) have no OMOP field. They can be re-derived only if the rule travels with the data; step 5 measures what changes. |
 | Population flags | SUPPDM.QNAM, SUPPDM.QVAL, SUPPDM.QLABEL | cohort | Each population is a cohort_definition with its rule as description; members are cohort rows. |
-| Imputed dates and imputation flags | AE.AESTDTC, CM.CMSTDTC, CM.CMENDTC | documented loss (flag) | Partial dates are completed (C2) because OMOP dates are full dates; that a date was imputed, and which part, is lost. The step 5 audit counts the records. |
-| Medical history onset dates | MH.MHSTDTC | documented loss (D2) | MH is dated at the start of the observation period by convention; onset dates (959 known) are lost. |
+| Imputed dates and imputation flags | AE.AESTDTC, CM.CMSTDTC, CM.CMENDTC, MH.MHSTDTC | lineage table outside the CDM (C3) | Partial dates are completed (C2) because OMOP dates are full dates, and the OMOP tables do not mark them as imputed (MH onset dates excepted: their linked observation keeps the date as collected). The lineage table keeps the original date string of every loaded record, so the build and the step 5 audit flag each imputed date: AE 26 starts, CM 5,454 starts and 4 ends, MH 648 onsets. |
 | MedDRA hierarchy | AE.AELLT, AE.AELLTCD, AE.AEPTCD, AE.AEHLT, AE.AEHLTCD, AE.AEHLGT, AE.AEHLGTCD, AE.AEBODSYS, AE.AEBDSYCD, AE.AESOC, AE.AESOCCD, MH.MHLLT, MH.MHHLT, MH.MHHLGT, MH.MHBODSYS | documented loss (licensing gap) | MedDRA is licensed (step 1); the pilot's code variables are empty and HLT/HLGT are masked. The PT text survives as the source value and is mapped to SNOMED; LLT, HLT, HLGT and SOC are lost. SNOMED's own hierarchy replaces the SOC grouping, not one for one. |
 | Verbatim terms | AE.AETERM, MH.MHTERM | documented loss | The coded term is the source value; the verbatim (86% masked in MH) is not stored. |
 | CDISC controlled terminology | LB.LBTEST, VS.VSTEST, SC.SCTEST | source values + CDISC source concepts where a field exists | Submission values stay in *_source_value. The OMOP CDISC vocabulary (non-standard) fills source concept fields where they exist (gender, race, ethnicity, lab test); test names and codelist identities are otherwise lost. |
@@ -486,7 +500,7 @@ Records: one per TS record (33) and per TI criterion (31)
 | DS | 13 | 7 | 0 | 1 | 5 |
 | EX | 17 | 9 | 2 | 3 | 3 |
 | LB | 23 | 12 | 0 | 7 | 4 |
-| MH | 19 | 6 | 0 | 8 | 5 |
+| MH | 19 | 6 | 1 | 7 | 5 |
 | QS | 20 | 10 | 2 | 4 | 4 |
 | RELREC | 7 | 5 | 0 | 1 | 1 |
 | SC | 14 | 6 | 0 | 3 | 5 |
@@ -502,7 +516,7 @@ Records: one per TS record (33) and per TI criterion (31)
 | TS | 6 | 4 | 0 | 0 | 2 |
 | TV | 9 | 0 | 0 | 9 | 0 |
 | VS | 24 | 10 | 0 | 9 | 5 |
-| all | 313 | 123 | 17 | 108 | 65 |
+| all | 313 | 123 | 18 | 107 | 65 |
 
 ## 7. Custom concepts
 
@@ -570,6 +584,7 @@ Records: one per TS record (33) and per TI criterion (31)
 | 42528764 | Years of education [#] - Reported | LOINC | 82590-1 |
 | 43054928 | Medical history [RHEA] | LOINC | 72185-2 |
 | 1988572 | Condition severity | LOINC | 99499-6 |
+| 4181873 | Date of onset | SNOMED | 298059007 |
 | 4116992 | Mild | SNOMED | 255604002 |
 | 37165778 | Moderate | SNOMED | 1255665007 |
 | 4087703 | Severe | SNOMED | 24484000 |

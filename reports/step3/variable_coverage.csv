@@ -182,7 +182,7 @@ MH,VISITNUM,mapped,
 MH,VISIT,dropped,label of VISITNUM; carried once as visit_source_value
 MH,VISITDY,no home,Planned visits and their schedule
 MH,MHDTC,dropped,date of collection; the event dates are used
-MH,MHSTDTC,no home,Medical history onset dates
+MH,MHSTDTC,mapped with loss,Imputed dates and imputation flags
 MH,MHDY,no home,Study day (--DY)
 LB,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
 LB,DOMAIN,dropped,implied by the target table

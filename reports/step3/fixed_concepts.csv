@@ -49,6 +49,7 @@ concept_id,name,vocabulary,code
 42528764,Years of education [#] - Reported,LOINC,82590-1
 43054928,Medical history [RHEA],LOINC,72185-2
 1988572,Condition severity,LOINC,99499-6
+4181873,Date of onset,SNOMED,298059007
 4116992,Mild,SNOMED,255604002
 37165778,Moderate,SNOMED,1255665007
 4087703,Severe,SNOMED,24484000
