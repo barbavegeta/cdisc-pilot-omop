@@ -1,0 +1,8 @@
+group,concepts,used_in
+QS test codes,136,measurement.measurement_source_concept_id
+Planned visits,36,visit_occurrence.visit_source_concept_id
+Arms,3,observation.observation_source_concept_id
+Investigational products,3,drug_exposure.drug_source_concept_id
+Disposition terms,10,observation.observation_source_concept_id
+Treatment elements,5,episode.episode_source_concept_id
+AE attributes without a standard concept,9,observation.observation_source_concept_id

@@ -1,0 +1,75 @@
+concept_id,name,vocabulary,code
+8507,MALE,Gender,M
+8532,FEMALE,Gender,F
+8527,White,Race,5
+8516,Black or African American,Race,3
+8657,American Indian or Alaska Native,Race,1
+8515,Asian,Race,2
+38003563,Hispanic or Latino,Ethnicity,Hispanic
+38003564,Not Hispanic or Latino,Ethnicity,Not Hispanic
+4330442,United States of America,SNOMED,223688001
+9202,Outpatient Visit,Visit,OP
+722455,Telehealth,Visit,OMOP5556618
+32809,Case Report Form,Type Concept,OMOP4976882
+32856,Lab,Type Concept,OMOP4976929
+32880,Standard algorithm,Type Concept,OMOP4976953
+1735454,xanomeline,RxNorm,2694828
+19047135,placebo,RxNorm,8375
+4262099,Transdermal,SNOMED,45890007
+4132161,Oral,SNOMED,26643006
+4263689,Topical,SNOMED,6064005
+4184451,Ophthalmic,SNOMED,54485002
+40486069,Respiratory tract,SNOMED,447694001
+4302612,Intramuscular,SNOMED,78421000
+4142048,Subcutaneous,SNOMED,34206005
+4262914,Nasal,SNOMED,46713006
+4057765,Vaginal,SNOMED,16857009
+4292110,Sublingual,SNOMED,37839007
+4171047,Intravenous,SNOMED,47625008
+4023156,Otic,SNOMED,10547007
+4290759,Rectal,SNOMED,37161004
+3035856,Systolic blood pressure--standing,LOINC,8460-8
+3009395,Systolic blood pressure--supine,LOINC,8461-6
+3019962,Diastolic blood pressure--standing,LOINC,8454-1
+3013940,Diastolic blood pressure--supine,LOINC,8455-8
+40771526,Heart rate --standing,LOINC,69001-6
+40771524,Heart rate --supine,LOINC,68999-2
+3006322,Oral temperature,LOINC,8331-1
+3025163,Tympanic membrane temperature,LOINC,8333-7
+3020891,Body temperature,LOINC,8310-5
+3025315,Body weight,LOINC,29463-7
+3036277,Body height,LOINC,8302-2
+8876,millimeter mercury column,UCUM,mm[Hg]
+8541,per minute,UCUM,/min
+586323,degree Celsius,UCUM,Cel
+9529,kilogram,UCUM,kg
+8582,centimeter,UCUM,cm
+8555,second,UCUM,s
+4157231,Alzheimer's Disease Assessment Scale,SNOMED,273269001
+42528764,Years of education [#] - Reported,LOINC,82590-1
+43054928,Medical history [RHEA],LOINC,72185-2
+1988572,Condition severity,LOINC,99499-6
+4116992,Mild,SNOMED,255604002
+37165778,Moderate,SNOMED,1255665007
+4087703,Severe,SNOMED,24484000
+4188539,Yes,SNOMED,373066001
+4188540,No,SNOMED,373067005
+37109701,Resolved,SNOMED,723506003
+4137183,Unresolved,SNOMED,263921008
+4163278,Fatal,SNOMED,399166001
+37017402,Entered into drug clinical trial,SNOMED,713670002
+618771,Clinical trial arm,SNOMED,876783001
+40482840,Completion of clinical trial,SNOMED,443729008
+40480675,Does not meet eligibility criteria for clinical trial,SNOMED,444734003
+44811247,Lost to clinical trial follow-up,SNOMED,873211000000106
+4087907,Patient withdrawn from trial,SNOMED,185924006
+32531,Treatment Regimen,Episode,OMOP4822256
+1147127,condition_occurrence.condition_occurrence_id,CDM,CDM183
+1147165,observation.observation_id,CDM,CDM221
+1147094,drug_exposure.drug_exposure_id,CDM,CDM150
+1147314,person,CDM,CDM370
+756265,OMOP CDM Version 5.4.0,CDM,CDM v5.4.0
+19,Condition,Domain,OMOP generated
+27,Observation,Domain,OMOP generated
+45754811,Causes (SNOMED),Relationship,OMOP generated
+45754810,Caused by (SNOMED),Relationship,OMOP generated

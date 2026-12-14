@@ -1,0 +1,314 @@
+dataset,variable,status,detail
+TA,STUDYID,no home,Epochs and trial elements
+TA,DOMAIN,no home,Epochs and trial elements
+TA,ARMCD,no home,Epochs and trial elements
+TA,ARM,no home,Epochs and trial elements
+TA,TAETORD,no home,Epochs and trial elements
+TA,ETCD,no home,Epochs and trial elements
+TA,ELEMENT,no home,Epochs and trial elements
+TA,TABRANCH,no home,Epochs and trial elements
+TA,TATRANS,no home,Epochs and trial elements
+TA,EPOCH,no home,Epochs and trial elements
+TE,STUDYID,no home,Epochs and trial elements
+TE,DOMAIN,no home,Epochs and trial elements
+TE,ETCD,no home,Epochs and trial elements
+TE,ELEMENT,no home,Epochs and trial elements
+TE,TESTRL,no home,Epochs and trial elements
+TE,TEENRL,no home,Epochs and trial elements
+TE,TEDUR,no home,Epochs and trial elements
+TI,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+TI,DOMAIN,dropped,implied by the target table
+TI,IETESTCD,mapped,
+TI,IETEST,mapped,
+TI,IECAT,mapped,
+TI,TIRL,dropped,empty in the pilot
+TS,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+TS,DOMAIN,dropped,implied by the target table
+TS,TSSEQ,mapped,
+TS,TSPARMCD,mapped,
+TS,TSPARM,mapped,
+TS,TSVAL,mapped,
+TV,STUDYID,no home,Planned visits and their schedule
+TV,DOMAIN,no home,Planned visits and their schedule
+TV,VISITNUM,no home,Planned visits and their schedule
+TV,VISIT,no home,Planned visits and their schedule
+TV,VISITDY,no home,Planned visits and their schedule
+TV,ARMCD,no home,Planned visits and their schedule
+TV,ARM,no home,Planned visits and their schedule
+TV,TVSTRL,no home,Planned visits and their schedule
+TV,TVENRL,no home,Planned visits and their schedule
+DM,STUDYID,mapped,
+DM,DOMAIN,dropped,implied by the target table
+DM,USUBJID,mapped,
+DM,SUBJID,dropped,redundant with USUBJID
+DM,RFSTDTC,mapped,
+DM,RFENDTC,no home,Reference dates
+DM,RFXSTDTC,no home,Reference dates
+DM,RFXENDTC,no home,Reference dates
+DM,RFICDTC,dropped,empty in the pilot
+DM,RFPENDTC,mapped,
+DM,DTHDTC,mapped,
+DM,DTHFL,mapped,
+DM,SITEID,mapped,
+DM,AGE,mapped,
+DM,AGEU,dropped,always YEARS; age becomes year_of_birth
+DM,SEX,mapped,
+DM,RACE,mapped,
+DM,ETHNIC,mapped,
+DM,ARMCD,mapped with loss,Arms and randomisation
+DM,ARM,mapped with loss,Arms and randomisation
+DM,ACTARMCD,mapped with loss,Arms and randomisation
+DM,ACTARM,mapped with loss,Arms and randomisation
+DM,COUNTRY,mapped,
+DM,DMDTC,dropped,date of collection of demographics
+DM,DMDY,no home,Study day (--DY)
+SE,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+SE,DOMAIN,dropped,implied by the target table
+SE,USUBJID,mapped,
+SE,SESEQ,mapped,
+SE,ETCD,mapped,
+SE,ELEMENT,mapped,
+SE,SESTDTC,mapped,
+SE,SEENDTC,mapped,
+SE,SEUPDES,no home,Epochs and trial elements
+SV,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+SV,DOMAIN,dropped,implied by the target table
+SV,USUBJID,mapped,
+SV,VISITNUM,mapped,
+SV,VISIT,mapped,
+SV,VISITDY,no home,Planned visits and their schedule
+SV,SVSTDTC,mapped,
+SV,SVENDTC,mapped,
+CM,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+CM,DOMAIN,dropped,implied by the target table
+CM,USUBJID,mapped,
+CM,CMSEQ,mapped,
+CM,CMSPID,dropped,"sponsor-defined identifier, no analytic content"
+CM,CMTRT,mapped,
+CM,CMDECOD,mapped,
+CM,CMINDC,no home,Medication indication and class
+CM,CMCLAS,no home,Medication indication and class
+CM,CMDOSE,mapped,
+CM,CMDOSU,mapped,
+CM,CMDOSFRQ,mapped,
+CM,CMROUTE,mapped,
+CM,VISITNUM,mapped,
+CM,VISIT,dropped,label of VISITNUM; carried once as visit_source_value
+CM,VISITDY,no home,Planned visits and their schedule
+CM,CMDTC,dropped,date of collection; the event dates are used
+CM,CMSTDTC,mapped with loss,Imputed dates and imputation flags
+CM,CMENDTC,mapped with loss,Imputed dates and imputation flags
+CM,CMSTDY,no home,Study day (--DY)
+CM,CMENDY,no home,Study day (--DY)
+EX,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+EX,DOMAIN,dropped,implied by the target table
+EX,USUBJID,mapped,
+EX,EXSEQ,mapped,
+EX,EXTRT,mapped,
+EX,EXDOSE,mapped,
+EX,EXDOSU,mapped,
+EX,EXDOSFRM,mapped with loss,Investigational product without a standard product concept
+EX,EXDOSFRQ,mapped with loss,Investigational product without a standard product concept
+EX,EXROUTE,mapped,
+EX,VISITNUM,mapped,
+EX,VISIT,dropped,label of VISITNUM; carried once as visit_source_value
+EX,VISITDY,no home,Planned visits and their schedule
+EX,EXSTDTC,mapped,
+EX,EXENDTC,mapped,
+EX,EXSTDY,no home,Study day (--DY)
+EX,EXENDY,no home,Study day (--DY)
+AE,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+AE,DOMAIN,dropped,implied by the target table
+AE,USUBJID,mapped,
+AE,AESEQ,mapped,
+AE,AESPID,dropped,"sponsor-defined identifier, no analytic content"
+AE,AETERM,no home,Verbatim terms
+AE,AELLT,no home,MedDRA hierarchy
+AE,AELLTCD,no home,MedDRA hierarchy
+AE,AEDECOD,mapped,
+AE,AEPTCD,mapped with loss,MedDRA hierarchy
+AE,AEHLT,no home,MedDRA hierarchy
+AE,AEHLTCD,no home,MedDRA hierarchy
+AE,AEHLGT,no home,MedDRA hierarchy
+AE,AEHLGTCD,no home,MedDRA hierarchy
+AE,AEBODSYS,no home,MedDRA hierarchy
+AE,AEBDSYCD,no home,MedDRA hierarchy
+AE,AESOC,no home,MedDRA hierarchy
+AE,AESOCCD,no home,MedDRA hierarchy
+AE,AESEV,mapped,
+AE,AESER,mapped with loss,AE attributes without standard concepts
+AE,AEACN,dropped,empty in the pilot
+AE,AEREL,mapped with loss,AE attributes without standard concepts
+AE,AEOUT,mapped,
+AE,AESCAN,mapped,
+AE,AESCONG,mapped,
+AE,AESDISAB,mapped,
+AE,AESDTH,mapped,
+AE,AESHOSP,mapped,
+AE,AESLIFE,mapped,
+AE,AESOD,mapped,
+AE,AEDTC,dropped,date of collection; the event dates are used
+AE,AESTDTC,mapped with loss,Imputed dates and imputation flags
+AE,AEENDTC,mapped,
+AE,AESTDY,no home,Study day (--DY)
+AE,AEENDY,no home,Study day (--DY)
+DS,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+DS,DOMAIN,dropped,implied by the target table
+DS,USUBJID,mapped,
+DS,DSSEQ,mapped,
+DS,DSSPID,dropped,"sponsor-defined identifier, no analytic content"
+DS,DSTERM,mapped,
+DS,DSDECOD,mapped,
+DS,DSCAT,mapped,
+DS,VISITNUM,mapped,
+DS,VISIT,dropped,label of VISITNUM; carried once as visit_source_value
+DS,DSDTC,dropped,date of collection; the event dates are used
+DS,DSSTDTC,mapped,
+DS,DSSTDY,no home,Study day (--DY)
+MH,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+MH,DOMAIN,dropped,implied by the target table
+MH,USUBJID,mapped,
+MH,MHSEQ,mapped,
+MH,MHSPID,dropped,"sponsor-defined identifier, no analytic content"
+MH,MHTERM,no home,Verbatim terms
+MH,MHLLT,no home,MedDRA hierarchy
+MH,MHDECOD,mapped,
+MH,MHHLT,no home,MedDRA hierarchy
+MH,MHHLGT,no home,MedDRA hierarchy
+MH,MHCAT,mapped,
+MH,MHBODSYS,no home,MedDRA hierarchy
+MH,MHSEV,mapped,
+MH,VISITNUM,mapped,
+MH,VISIT,dropped,label of VISITNUM; carried once as visit_source_value
+MH,VISITDY,no home,Planned visits and their schedule
+MH,MHDTC,dropped,date of collection; the event dates are used
+MH,MHSTDTC,no home,Medical history onset dates
+MH,MHDY,no home,Study day (--DY)
+LB,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+LB,DOMAIN,dropped,implied by the target table
+LB,USUBJID,mapped,
+LB,LBSEQ,mapped,
+LB,LBTESTCD,mapped,
+LB,LBTEST,no home,CDISC controlled terminology
+LB,LBCAT,mapped,
+LB,LBORRES,mapped,
+LB,LBORRESU,no home,Original-unit results and ranges
+LB,LBORNRLO,no home,Original-unit results and ranges
+LB,LBORNRHI,no home,Original-unit results and ranges
+LB,LBSTRESC,mapped,
+LB,LBSTRESN,mapped,
+LB,LBSTRESU,mapped,
+LB,LBSTNRLO,mapped,
+LB,LBSTNRHI,mapped,
+LB,LBNRIND,dropped,derivable from value and reference range
+LB,LBBLFL,no home,Baseline and analysis flags
+LB,VISITNUM,mapped,
+LB,VISIT,dropped,label of VISITNUM; carried once as visit_source_value
+LB,VISITDY,no home,Planned visits and their schedule
+LB,LBDTC,mapped,
+LB,LBDY,no home,Study day (--DY)
+QS,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+QS,DOMAIN,dropped,implied by the target table
+QS,USUBJID,mapped,
+QS,QSSEQ,mapped,
+QS,QSTESTCD,mapped,
+QS,QSTEST,mapped,
+QS,QSCAT,mapped,
+QS,QSSCAT,mapped with loss,Questionnaires without standard concepts
+QS,QSORRES,mapped,
+QS,QSORRESU,no home,Original-unit results and ranges
+QS,QSSTRESC,dropped,character copy of the standard result or unit
+QS,QSSTRESN,mapped,
+QS,QSSTRESU,mapped,
+QS,QSBLFL,no home,Baseline and analysis flags
+QS,QSDRVFL,mapped with loss,Questionnaires without standard concepts
+QS,VISITNUM,mapped,
+QS,VISIT,dropped,label of VISITNUM; carried once as visit_source_value
+QS,VISITDY,no home,Planned visits and their schedule
+QS,QSDTC,mapped,
+QS,QSDY,no home,Study day (--DY)
+SC,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+SC,DOMAIN,dropped,implied by the target table
+SC,USUBJID,mapped,
+SC,SCSEQ,mapped,
+SC,SCTESTCD,mapped,
+SC,SCTEST,no home,CDISC controlled terminology
+SC,SCCAT,dropped,single category
+SC,SCORRES,mapped,
+SC,SCORRESU,no home,Original-unit results and ranges
+SC,SCSTRESC,dropped,character copy of the standard result or unit
+SC,SCSTRESN,mapped,
+SC,SCSTRESU,dropped,character copy of the standard result or unit
+SC,SCDTC,mapped,
+SC,SCDY,no home,Study day (--DY)
+VS,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+VS,DOMAIN,dropped,implied by the target table
+VS,USUBJID,mapped,
+VS,VSSEQ,mapped,
+VS,VSTESTCD,mapped,
+VS,VSTEST,no home,CDISC controlled terminology
+VS,VSPOS,mapped,
+VS,VSORRES,mapped,
+VS,VSORRESU,no home,Original-unit results and ranges
+VS,VSSTRESC,dropped,character copy of the standard result or unit
+VS,VSSTRESN,mapped,
+VS,VSSTRESU,mapped,
+VS,VSSTAT,dropped,8 'NOT DONE' records carry no result and are not loaded
+VS,VSLOC,mapped,
+VS,VSBLFL,no home,Baseline and analysis flags
+VS,VISITNUM,mapped,
+VS,VISIT,dropped,label of VISITNUM; carried once as visit_source_value
+VS,VISITDY,no home,Planned visits and their schedule
+VS,VSDTC,mapped,
+VS,VSDY,no home,Study day (--DY)
+VS,VSTPT,no home,Vital-sign timepoints
+VS,VSTPTNUM,no home,Vital-sign timepoints
+VS,VSELTM,no home,Vital-sign timepoints
+VS,VSTPTREF,no home,Vital-sign timepoints
+RELREC,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+RELREC,RDOMAIN,mapped,
+RELREC,USUBJID,mapped,
+RELREC,IDVAR,mapped,
+RELREC,IDVARVAL,mapped,
+RELREC,RELTYPE,no home,Record keys
+RELREC,RELID,mapped,
+SUPPAE,STUDYID,no home,Baseline and analysis flags
+SUPPAE,RDOMAIN,no home,Baseline and analysis flags
+SUPPAE,USUBJID,no home,Baseline and analysis flags
+SUPPAE,IDVAR,no home,Baseline and analysis flags
+SUPPAE,IDVARVAL,no home,Baseline and analysis flags
+SUPPAE,QNAM,no home,Baseline and analysis flags
+SUPPAE,QLABEL,no home,Baseline and analysis flags
+SUPPAE,QVAL,no home,Baseline and analysis flags
+SUPPAE,QORIG,no home,Baseline and analysis flags
+SUPPAE,QEVAL,no home,Baseline and analysis flags
+SUPPDM,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+SUPPDM,RDOMAIN,dropped,implied by the target table
+SUPPDM,USUBJID,mapped,
+SUPPDM,IDVAR,no home,Record keys
+SUPPDM,IDVARVAL,no home,Record keys
+SUPPDM,QNAM,mapped with loss,Population flags
+SUPPDM,QLABEL,mapped with loss,Population flags
+SUPPDM,QVAL,mapped with loss,Population flags
+SUPPDM,QORIG,dropped,origin metadata of supplemental qualifiers
+SUPPDM,QEVAL,dropped,origin metadata of supplemental qualifiers
+SUPPDS,STUDYID,dropped,"single study; carried once (cdm_source, enrolment observation)"
+SUPPDS,RDOMAIN,dropped,implied by the target table
+SUPPDS,USUBJID,dropped,join key; becomes person_id
+SUPPDS,IDVAR,mapped,
+SUPPDS,IDVARVAL,mapped,
+SUPPDS,QNAM,mapped,
+SUPPDS,QLABEL,mapped,
+SUPPDS,QVAL,mapped,
+SUPPDS,QORIG,dropped,origin metadata of supplemental qualifiers
+SUPPDS,QEVAL,dropped,origin metadata of supplemental qualifiers
+SUPPLB,STUDYID,no home,Baseline and analysis flags
+SUPPLB,RDOMAIN,no home,Baseline and analysis flags
+SUPPLB,USUBJID,no home,Baseline and analysis flags
+SUPPLB,IDVAR,no home,Baseline and analysis flags
+SUPPLB,IDVARVAL,no home,Baseline and analysis flags
+SUPPLB,QNAM,no home,Baseline and analysis flags
+SUPPLB,QLABEL,no home,Baseline and analysis flags
+SUPPLB,QVAL,no home,Baseline and analysis flags
+SUPPLB,QORIG,no home,Baseline and analysis flags
+SUPPLB,QEVAL,no home,Baseline and analysis flags

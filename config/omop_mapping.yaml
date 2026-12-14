@@ -1,0 +1,711 @@
+# Step 3: OMOP CDM v5.4 mapping specification for the CDISC Pilot 01 SDTM datasets.
+# Source variable -> OMOP table.field -> vocabulary -> rule. `cdisc-omop spec` validates this file (every
+# table.field exists in CDM v5.4, every required field is specified, every concept_id is in fixed_concepts,
+# every SDTM variable in define.xml is mapped, has no home, or is dropped) and renders
+# reports/step3_mapping_specification.md.
+# Variable references are DATASET.VARIABLE; in no_home and dropped, shell-style patterns (*.VISITDY) apply
+# to variables no explicit entry names.
+
+meta:
+  cdm_version: "5.4"
+  cdm_field_list: config/omop/OMOP_CDMv5.4_Field_Level.csv
+  cdm_field_list_source: >-
+    OHDSI/CommonDataModel tag v5.4.3 (commit 746a15e0fb36a95ba6cc0993737f1273bbad92f2),
+    inst/csv/OMOP_CDMv5.4_Field_Level.csv, git blob SHA-1 fdec16107fba2a45c3ec360ef84c0d837a43998b, Apache-2.0
+  concepts_checked: >-
+    2026-12-13 on the public OHDSI WebAPI (api.ohdsi.org, vocabulary release v5.0 27-FEB-25). The build checks
+    every fixed concept again against the Athena download in data/vocab/ and stops on any that is missing,
+    invalid or non-standard.
+  custom_vocabulary:
+    vocabulary_id: CDISCPILOT01
+    first_concept_id: 2000000001
+    rule: >-
+      Custom concepts are non-standard (standard_concept NULL) and are used only in *_source_concept_id fields
+      (OHDSI CDM conventions, customConcepts.html). Where OMOP has no standard concept the standard field is 0.
+
+conventions:
+  - id: C1
+    topic: Record type
+    rule: >-
+      *_type_concept_id = 32809 Case Report Form for collected data, 32856 Lab for central laboratory results
+      (LB), 32880 Standard algorithm for records derived in SDTM (QSDRVFL = Y) and for cohort definitions.
+  - id: C2
+    topic: Partial dates (decision D3)
+    rule: >-
+      OMOP requires full dates. Start dates: a missing day becomes the 1st (as the pilot ADAE does for ASTDT),
+      a missing month becomes January. End dates: the last day of the month, or 31 December. Death dates:
+      the same as end dates (Themis death_month_day). A record whose required date is missing altogether is
+      not loaded and is counted as lost. The imputation flag has no OMOP field (see no_home).
+  - id: C3
+    topic: Identifiers
+    rule: >-
+      Surrogate integer keys, assigned in a fixed order (USUBJID, then the source sequence variable). The SDTM
+      keys (USUBJID, --SEQ) go to a lineage table outside the CDM schema, so every OMOP row traces to its
+      source record.
+  - id: C4
+    topic: Visits
+    rule: >-
+      Records with VISITNUM link to visit_occurrence on (USUBJID, VISITNUM); AE and CM records carry no visit.
+  - id: C5
+    topic: Domain routing
+    rule: >-
+      AE, MH and CM terms are mapped by text, because the pilot's MedDRA codes are empty and WHODrug has no
+      OMOP vocabulary. Match: case-insensitive exact match of the term to a standard concept's name or
+      synonym (SNOMED for AE and MH; RxNorm or RxNorm Extension ingredient for CM), then manual review of the
+      rest, recorded in a reviewed crosswalk file. Unmatched terms get concept 0. A record goes to the table of
+      its standard concept's domain (an AE term mapping to an Observation-domain concept goes to observation).
+  - id: C6
+    topic: Linked attributes
+    rule: >-
+      Attributes with no field of their own (AE severity, seriousness, causality, outcome; MH severity; the
+      SUPPDS entry-criteria flag) become observation records pointing at their parent record through
+      observation_event_id and obs_event_field_concept_id (1147127 condition_occurrence.condition_occurrence_id,
+      1147165 observation.observation_id; CDM v5.4 field concepts).
+  - id: C7
+    topic: Observation period
+    rule: >-
+      One period per person, from the first SV visit date (screening visit 1; DM.RFICDTC is empty) to the
+      later of DM.RFPENDTC and the last dated study record (SV, EX, DS, LB, VS, QS, AE end), death included.
+      Medical history and medication starts before the period stay where the conventions put them (D2, D4).
+
+decisions:
+  - id: D1
+    question: Load the 52 screen failures as persons?
+    recommended: >-
+      Yes. Each has only DM, one screening visit (SV), the screen-failure disposition (DS, mapped to 40480675)
+      and the screening element (SE), but keeping them keeps the screened population (306) and the
+      screen-failure count in OMOP. Analyses select randomised subjects through the cohorts.
+    alternative: Load only the 254 randomised subjects.
+  - id: D2
+    question: Where does medical history (MH) go?
+    recommended: >-
+      CDM v5.4 convention: observation 43054928 'Medical history', observation_date = the person's
+      observation_period_start_date, value_as_concept_id = the condition (SNOMED). The onset date (MHSTDTC,
+      known for 959 of 1,818 records, 648 of them partial) is lost.
+    alternative: >-
+      condition_occurrence at the imputed onset date (Themis allows records outside the observation period);
+      keeps the onset date but conflicts with the CDM convention.
+  - id: D3
+    question: Which day to impute in partial dates (AE 26 starts, CM 5,454 starts and 4 ends)?
+    recommended: >-
+      Earliest possible date for starts (day 1, January), latest for ends and death (C2). Consistent with the
+      pilot ADAE's day rule; the step 5 audit counts every imputed date.
+    alternative: Mid-point (15th of the month, 1 July).
+  - id: D4
+    question: What end date for concomitant medications without one (CMENDTC missing in 6,812 of 7,510)?
+    recommended: >-
+      The person's observation_period_end_date: a medication recorded without a stop date on the CM form is
+      read as ongoing at the end of the study.
+    alternative: >-
+      Themis rule for administration records: end date = start date (one-day exposures).
+  - id: D5
+    question: Which QS records get a standard concept?
+    recommended: >-
+      Only the ADAS-Cog (11) total (ACTOT) -> 4157231 'Alzheimer's Disease Assessment Scale', recorded as an
+      approximation (the scale, not its 11-item cognitive subscale). The 135 other QS test codes (ADAS-Cog
+      items, CIBIC+, NPI-X, DAD, MMSE items, Hachinski items) have no standard concept: concept 0 with a
+      custom source concept. NPI-X is not mapped to the NPI-Q concept (a different instrument).
+    alternative: Concept 0 for ACTOT as well, so that no QS record carries an approximate concept.
+
+fixed_concepts:
+  - {concept_id: 8507, name: MALE, vocabulary: Gender, code: M}
+  - {concept_id: 8532, name: FEMALE, vocabulary: Gender, code: F}
+  - {concept_id: 8527, name: White, vocabulary: Race, code: "5"}
+  - {concept_id: 8516, name: Black or African American, vocabulary: Race, code: "3"}
+  - {concept_id: 8657, name: American Indian or Alaska Native, vocabulary: Race, code: "1"}
+  - {concept_id: 8515, name: Asian, vocabulary: Race, code: "2"}
+  - {concept_id: 38003563, name: Hispanic or Latino, vocabulary: Ethnicity, code: Hispanic}
+  - {concept_id: 38003564, name: Not Hispanic or Latino, vocabulary: Ethnicity, code: Not Hispanic}
+  - {concept_id: 4330442, name: United States of America, vocabulary: SNOMED, code: "223688001"}
+  - {concept_id: 9202, name: Outpatient Visit, vocabulary: Visit, code: OP}
+  - {concept_id: 722455, name: Telehealth, vocabulary: Visit, code: OMOP5556618}
+  - {concept_id: 32809, name: Case Report Form, vocabulary: Type Concept, code: OMOP4976882}
+  - {concept_id: 32856, name: Lab, vocabulary: Type Concept, code: OMOP4976929}
+  - {concept_id: 32880, name: Standard algorithm, vocabulary: Type Concept, code: OMOP4976953}
+  - {concept_id: 1735454, name: xanomeline, vocabulary: RxNorm, code: "2694828"}
+  - {concept_id: 19047135, name: placebo, vocabulary: RxNorm, code: "8375"}
+  - {concept_id: 4262099, name: Transdermal, vocabulary: SNOMED, code: "45890007"}
+  - {concept_id: 4132161, name: Oral, vocabulary: SNOMED, code: "26643006"}
+  - {concept_id: 4263689, name: Topical, vocabulary: SNOMED, code: "6064005"}
+  - {concept_id: 4184451, name: Ophthalmic, vocabulary: SNOMED, code: "54485002"}
+  - {concept_id: 40486069, name: Respiratory tract, vocabulary: SNOMED, code: "447694001"}
+  - {concept_id: 4302612, name: Intramuscular, vocabulary: SNOMED, code: "78421000"}
+  - {concept_id: 4142048, name: Subcutaneous, vocabulary: SNOMED, code: "34206005"}
+  - {concept_id: 4262914, name: Nasal, vocabulary: SNOMED, code: "46713006"}
+  - {concept_id: 4057765, name: Vaginal, vocabulary: SNOMED, code: "16857009"}
+  - {concept_id: 4292110, name: Sublingual, vocabulary: SNOMED, code: "37839007"}
+  - {concept_id: 4171047, name: Intravenous, vocabulary: SNOMED, code: "47625008"}
+  - {concept_id: 4023156, name: Otic, vocabulary: SNOMED, code: "10547007"}
+  - {concept_id: 4290759, name: Rectal, vocabulary: SNOMED, code: "37161004"}
+  - {concept_id: 3035856, name: Systolic blood pressure--standing, vocabulary: LOINC, code: 8460-8}
+  - {concept_id: 3009395, name: Systolic blood pressure--supine, vocabulary: LOINC, code: 8461-6}
+  - {concept_id: 3019962, name: Diastolic blood pressure--standing, vocabulary: LOINC, code: 8454-1}
+  - {concept_id: 3013940, name: Diastolic blood pressure--supine, vocabulary: LOINC, code: 8455-8}
+  - {concept_id: 40771526, name: Heart rate --standing, vocabulary: LOINC, code: 69001-6}
+  - {concept_id: 40771524, name: Heart rate --supine, vocabulary: LOINC, code: 68999-2}
+  - {concept_id: 3006322, name: Oral temperature, vocabulary: LOINC, code: 8331-1}
+  - {concept_id: 3025163, name: Tympanic membrane temperature, vocabulary: LOINC, code: 8333-7}
+  - {concept_id: 3020891, name: Body temperature, vocabulary: LOINC, code: 8310-5}
+  - {concept_id: 3025315, name: Body weight, vocabulary: LOINC, code: 29463-7}
+  - {concept_id: 3036277, name: Body height, vocabulary: LOINC, code: 8302-2}
+  - {concept_id: 8876, name: millimeter mercury column, vocabulary: UCUM, code: "mm[Hg]"}
+  - {concept_id: 8541, name: per minute, vocabulary: UCUM, code: /min}
+  - {concept_id: 586323, name: degree Celsius, vocabulary: UCUM, code: Cel}
+  - {concept_id: 9529, name: kilogram, vocabulary: UCUM, code: kg}
+  - {concept_id: 8582, name: centimeter, vocabulary: UCUM, code: cm}
+  - {concept_id: 8555, name: second, vocabulary: UCUM, code: s}
+  - {concept_id: 4157231, name: Alzheimer's Disease Assessment Scale, vocabulary: SNOMED, code: "273269001"}
+  - {concept_id: 42528764, name: "Years of education [#] - Reported", vocabulary: LOINC, code: 82590-1}
+  - {concept_id: 43054928, name: "Medical history [RHEA]", vocabulary: LOINC, code: 72185-2}
+  - {concept_id: 1988572, name: Condition severity, vocabulary: LOINC, code: 99499-6}
+  - {concept_id: 4116992, name: Mild, vocabulary: SNOMED, code: "255604002"}
+  - {concept_id: 37165778, name: Moderate, vocabulary: SNOMED, code: "1255665007"}
+  - {concept_id: 4087703, name: Severe, vocabulary: SNOMED, code: "24484000"}
+  - {concept_id: 4188539, name: "Yes", vocabulary: SNOMED, code: "373066001"}
+  - {concept_id: 4188540, name: "No", vocabulary: SNOMED, code: "373067005"}
+  - {concept_id: 37109701, name: Resolved, vocabulary: SNOMED, code: "723506003"}
+  - {concept_id: 4137183, name: Unresolved, vocabulary: SNOMED, code: "263921008"}
+  - {concept_id: 4163278, name: Fatal, vocabulary: SNOMED, code: "399166001"}
+  - {concept_id: 37017402, name: Entered into drug clinical trial, vocabulary: SNOMED, code: "713670002"}
+  - {concept_id: 618771, name: Clinical trial arm, vocabulary: SNOMED, code: "876783001"}
+  - {concept_id: 40482840, name: Completion of clinical trial, vocabulary: SNOMED, code: "443729008"}
+  - {concept_id: 40480675, name: Does not meet eligibility criteria for clinical trial, vocabulary: SNOMED, code: "444734003"}
+  - {concept_id: 44811247, name: Lost to clinical trial follow-up, vocabulary: SNOMED, code: "873211000000106"}
+  - {concept_id: 4087907, name: Patient withdrawn from trial, vocabulary: SNOMED, code: "185924006"}
+  - {concept_id: 32531, name: Treatment Regimen, vocabulary: Episode, code: OMOP4822256}
+  - {concept_id: 1147127, name: condition_occurrence.condition_occurrence_id, vocabulary: CDM, code: CDM183}
+  - {concept_id: 1147165, name: observation.observation_id, vocabulary: CDM, code: CDM221}
+  - {concept_id: 1147094, name: drug_exposure.drug_exposure_id, vocabulary: CDM, code: CDM150}
+  - {concept_id: 1147314, name: person, vocabulary: CDM, code: CDM370}
+  - {concept_id: 756265, name: OMOP CDM Version 5.4.0, vocabulary: CDM, code: CDM v5.4.0}
+  - {concept_id: 19, name: Condition, vocabulary: Domain, code: OMOP generated}
+  - {concept_id: 27, name: Observation, vocabulary: Domain, code: OMOP generated}
+  - {concept_id: 45754811, name: Causes (SNOMED), vocabulary: Relationship, code: OMOP generated}
+  - {concept_id: 45754810, name: Caused by (SNOMED), vocabulary: Relationship, code: OMOP generated}
+
+# Concept groups created in the custom vocabulary (counted from the data by `cdisc-omop spec`).
+custom_concepts:
+  - {group: QS test codes, distinct: [QS, [QSCAT, QSTESTCD]], used_in: measurement.measurement_source_concept_id}
+  - {group: Planned visits, distinct: [SV, [VISITNUM]], used_in: visit_occurrence.visit_source_concept_id}
+  - {group: Arms, distinct: [DM, [ARMCD]], where: "ARMCD != 'Scrnfail'", used_in: observation.observation_source_concept_id}
+  - {group: Investigational products, distinct: [EX, [EXTRT, EXDOSE, EXDOSFRM]], used_in: drug_exposure.drug_source_concept_id}
+  - {group: Disposition terms, distinct: [DS, [DSDECOD]], where: "DSCAT == 'DISPOSITION EVENT'", used_in: observation.observation_source_concept_id}
+  - {group: Treatment elements, distinct: [SE, [ETCD]], where: "ETCD in ('PBO', 'LO', 'HIS', 'HIM', 'HIE')", used_in: episode.episode_source_concept_id}
+  - {group: AE attributes without a standard concept, fixed: [AESER, AEREL, AEOUT, AESCAN, AESCONG, AESDISAB, AESHOSP, AESLIFE, AESOD], used_in: observation.observation_source_concept_id}
+
+mappings:
+  - table: person
+    source: DM
+    records: one per subject (306, screen failures included; D1)
+    fields:
+      - {field: person_id, from: [DM.USUBJID], rule: "surrogate key (C3)"}
+      - {field: gender_concept_id, from: [DM.SEX], vocabulary: Gender, concepts: [8507, 8532], rule: "M -> 8507, F -> 8532"}
+      - field: year_of_birth
+        from: [DM.AGE, DM.RFSTDTC]
+        rule: >-
+          year of DM.RFSTDTC (screen failures: first SV date) minus AGE. DM has no birth date, so the year can
+          be one too late; month and day of birth stay empty.
+      - field: race_concept_id
+        from: [DM.RACE]
+        vocabulary: Race
+        concepts: [8527, 8516, 8657, 8515]
+        rule: "WHITE 8527, BLACK OR AFRICAN AMERICAN 8516, AMERICAN INDIAN OR ALASKA NATIVE 8657, ASIAN 8515"
+      - {field: ethnicity_concept_id, from: [DM.ETHNIC], vocabulary: Ethnicity, concepts: [38003563, 38003564], rule: "HISPANIC OR LATINO 38003563, NOT HISPANIC OR LATINO 38003564"}
+      - {field: location_id, from: [DM.COUNTRY], rule: "the single location row (USA)"}
+      - {field: care_site_id, from: [DM.SITEID], rule: "care_site of the subject's site"}
+      - {field: person_source_value, from: [DM.USUBJID], rule: copied}
+      - {field: gender_source_value, from: [DM.SEX], rule: copied}
+      - {field: race_source_value, from: [DM.RACE], rule: copied}
+      - {field: ethnicity_source_value, from: [DM.ETHNIC], rule: copied}
+      - field: gender_source_concept_id
+        from: [DM.SEX]
+        vocabulary: CDISC
+        rule: "CDISC vocabulary concept of the submission value, if the Athena CDISC vocabulary has it; else 0. Same for race and ethnicity."
+      - {field: race_source_concept_id, from: [DM.RACE], vocabulary: CDISC, rule: as gender_source_concept_id}
+      - {field: ethnicity_source_concept_id, from: [DM.ETHNIC], vocabulary: CDISC, rule: as gender_source_concept_id}
+
+  - table: location
+    source: DM
+    records: one row
+    fields:
+      - {field: location_id, from: [DM.COUNTRY], rule: "1"}
+      - {field: country_concept_id, from: [DM.COUNTRY], vocabulary: SNOMED, concepts: [4330442], rule: "USA -> 4330442"}
+      - {field: country_source_value, from: [DM.COUNTRY], rule: copied}
+
+  - table: care_site
+    source: DM
+    records: one per SITEID (17)
+    fields:
+      - {field: care_site_id, from: [DM.SITEID], rule: surrogate key}
+      - {field: care_site_source_value, from: [DM.SITEID], rule: copied}
+      - {field: location_id, from: [DM.COUNTRY], rule: "1"}
+
+  - table: observation_period
+    source: DM, SV and all dated domains
+    records: one per person
+    fields:
+      - {field: observation_period_id, from: [DM.USUBJID], rule: surrogate key}
+      - {field: person_id, from: [DM.USUBJID], rule: lookup}
+      - {field: observation_period_start_date, from: [SV.SVSTDTC], rule: "first SV visit date (C7)"}
+      - {field: observation_period_end_date, from: [DM.RFPENDTC], rule: "later of RFPENDTC and the last dated study record (C7)"}
+      - {field: period_type_concept_id, concepts: [32809], rule: "32809"}
+
+  - table: visit_occurrence
+    source: SV
+    records: one per SV record (3,559; the one duplicate USUBJID-VISITNUM key is resolved in the build)
+    fields:
+      - {field: visit_occurrence_id, from: [SV.USUBJID, SV.VISITNUM], rule: surrogate key}
+      - {field: person_id, from: [SV.USUBJID], rule: lookup}
+      - {field: visit_concept_id, from: [SV.VISIT], vocabulary: Visit, concepts: [9202, 722455], rule: "telephone visits (VISIT ending '(T)') -> 722455 Telehealth; all others -> 9202 Outpatient Visit"}
+      - {field: visit_start_date, from: [SV.SVSTDTC], rule: date part}
+      - {field: visit_end_date, from: [SV.SVENDTC], rule: "date part; start date if missing"}
+      - {field: visit_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: care_site_id, from: [DM.SITEID], rule: "the subject's site"}
+      - {field: visit_source_value, from: [SV.VISIT], rule: copied}
+      - {field: visit_source_concept_id, from: [SV.VISITNUM], vocabulary: CDISCPILOT01, rule: "custom concept for the planned visit (VISITNUM), so the protocol visit survives"}
+      - {field: preceding_visit_occurrence_id, from: [SV.SVSTDTC], rule: "the subject's previous visit by date"}
+
+  - table: condition_occurrence
+    source: AE
+    records: one per AE record (1,191), unless C5 routes the term to another domain
+    fields:
+      - {field: condition_occurrence_id, from: [AE.USUBJID, AE.AESEQ], rule: surrogate key}
+      - {field: person_id, from: [AE.USUBJID], rule: lookup}
+      - {field: condition_concept_id, from: [AE.AEDECOD], vocabulary: SNOMED, rule: "MedDRA preferred term text -> standard SNOMED concept by name or synonym, then reviewed crosswalk (C5); 0 if unmatched"}
+      - {field: condition_start_date, from: [AE.AESTDTC], rule: "partial dates per C2 (26 records)"}
+      - {field: condition_end_date, from: [AE.AEENDTC], rule: "empty when AEENDTC is missing (473 records)"}
+      - {field: condition_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: condition_source_value, from: [AE.AEDECOD], rule: "the preferred term that was mapped"}
+      - {field: condition_source_concept_id, from: [AE.AEPTCD], vocabulary: MedDRA, rule: "0: MedDRA is licensed (gap) and AEPTCD is empty in the pilot"}
+
+  - table: observation
+    source: AE (linked attributes, C6)
+    records: "AESEV, AESER, AEREL, AEOUT: one each per AE; AESCAN, AESCONG, AESDISAB, AESHOSP, AESLIFE, AESOD: only when 'Y'"
+    fields:
+      - {field: observation_id, from: [AE.AESEQ], rule: surrogate key}
+      - {field: person_id, from: [AE.USUBJID], rule: lookup}
+      - field: observation_concept_id
+        from: [AE.AESEV, AE.AESER, AE.AEREL, AE.AEOUT, AE.AESCAN, AE.AESCONG, AE.AESDISAB, AE.AESHOSP, AE.AESLIFE, AE.AESOD]
+        vocabulary: LOINC
+        concepts: [1988572]
+        rule: "AESEV -> 1988572 Condition severity; the others have no standard concept -> 0 (custom source concept)"
+      - {field: observation_date, from: [AE.AESTDTC], rule: "the AE start date"}
+      - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
+      - field: value_as_concept_id
+        from: [AE.AESEV, AE.AESER, AE.AEOUT]
+        vocabulary: SNOMED
+        concepts: [4116992, 37165778, 4087703, 4188539, 4188540, 37109701, 4137183, 4163278]
+        rule: "MILD 4116992, MODERATE 37165778, SEVERE 4087703; Y 4188539, N 4188540; RECOVERED/RESOLVED 37109701, NOT RECOVERED/NOT RESOLVED 4137183, FATAL 4163278"
+      - {field: value_as_string, from: [AE.AEREL], rule: "NONE, REMOTE, POSSIBLE, PROBABLE (no standard concepts)"}
+      - {field: observation_source_value, from: [AE.AESEV], rule: "the SDTM variable name (AESEV, AESER, ...)"}
+      - {field: observation_source_concept_id, vocabulary: CDISCPILOT01, rule: "custom concept per attribute"}
+      - {field: value_source_value, from: [AE.AESEV], rule: "the submission value"}
+      - {field: observation_event_id, from: [AE.AESEQ], rule: "condition_occurrence_id of the AE"}
+      - {field: obs_event_field_concept_id, concepts: [1147127], rule: "1147127 (or the field concept of the table the AE was routed to)"}
+
+  - table: death
+    source: DM, AE
+    records: one per subject who died (3)
+    fields:
+      - {field: person_id, from: [DM.USUBJID], rule: lookup}
+      - {field: death_date, from: [DM.DTHDTC, DM.DTHFL], rule: "DTHDTC (all 3 complete); partial dates per C2. One death per person; DS DEATH dates are checked against it"}
+      - {field: death_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: cause_concept_id, from: [AE.AESDTH], rule: "condition_concept_id of the subject's AE with AESDTH = Y"}
+      - {field: cause_source_value, from: [AE.AESDTH], rule: "AEDECOD of that AE"}
+
+  - table: observation
+    source: MH (D2)
+    records: one per MH record (1,818)
+    fields:
+      - {field: observation_id, from: [MH.USUBJID, MH.MHSEQ], rule: surrogate key}
+      - {field: person_id, from: [MH.USUBJID], rule: lookup}
+      - {field: observation_concept_id, vocabulary: LOINC, concepts: [43054928], rule: "43054928 Medical history (CDM v5.4 convention)"}
+      - {field: observation_date, rule: "the person's observation_period_start_date (CDM v5.4 convention)"}
+      - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: value_as_concept_id, from: [MH.MHDECOD], vocabulary: SNOMED, rule: "preferred term -> SNOMED as for AE (C5)"}
+      - {field: observation_source_value, from: [MH.MHDECOD], rule: copied}
+      - {field: qualifier_source_value, from: [MH.MHCAT], rule: "PRIMARY DIAGNOSIS, HISTORICAL DIAGNOSIS, SIGNIFICANT PRE-EXISTING CONDITION"}
+      - {field: visit_occurrence_id, from: [MH.VISITNUM], rule: "C4"}
+
+  - table: observation
+    source: MH severity (C6)
+    records: one per MH record with MHSEV (858)
+    fields:
+      - {field: observation_id, from: [MH.MHSEQ], rule: surrogate key}
+      - {field: person_id, from: [MH.USUBJID], rule: lookup}
+      - {field: observation_concept_id, concepts: [1988572], rule: "1988572 Condition severity"}
+      - {field: observation_date, rule: "date of the parent MH observation"}
+      - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: value_as_concept_id, from: [MH.MHSEV], concepts: [4116992, 37165778, 4087703], rule: "as AESEV"}
+      - {field: observation_event_id, from: [MH.MHSEQ], rule: "observation_id of the MH record"}
+      - {field: obs_event_field_concept_id, concepts: [1147165], rule: "1147165"}
+
+  - table: drug_exposure
+    source: EX
+    records: one per EX record (591)
+    fields:
+      - {field: drug_exposure_id, from: [EX.USUBJID, EX.EXSEQ], rule: surrogate key}
+      - {field: person_id, from: [EX.USUBJID], rule: lookup}
+      - {field: drug_concept_id, from: [EX.EXTRT], vocabulary: RxNorm, concepts: [1735454, 19047135], rule: "XANOMELINE -> 1735454 (RxNorm ingredient, standard since RXCUI 2694828); PLACEBO -> 19047135"}
+      - {field: drug_exposure_start_date, from: [EX.EXSTDTC], rule: copied (all complete)}
+      - {field: drug_exposure_end_date, from: [EX.EXENDTC], rule: "EXENDTC; if missing (6), the DS disposition date when on or after the start (as ADSL TRTEDT), else the start date"}
+      - {field: verbatim_end_date, from: [EX.EXENDTC], rule: "EXENDTC when present"}
+      - {field: drug_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: days_supply, from: [EX.EXSTDTC, EX.EXENDTC], rule: "end - start + 1"}
+      - {field: quantity, from: [EX.EXDOSFRQ], rule: "number of daily patches = days_supply (EXDOSFRQ is QD for every record)"}
+      - {field: sig, from: [EX.EXDOSE, EX.EXDOSU, EX.EXDOSFRQ], rule: "e.g. '54 mg QD'"}
+      - {field: route_concept_id, from: [EX.EXROUTE], vocabulary: SNOMED, concepts: [4262099], rule: "TRANSDERMAL -> 4262099"}
+      - {field: route_source_value, from: [EX.EXROUTE], rule: copied}
+      - {field: drug_source_value, from: [EX.EXTRT], rule: copied}
+      - {field: drug_source_concept_id, from: [EX.EXTRT, EX.EXDOSE, EX.EXDOSFRM], vocabulary: CDISCPILOT01, rule: "custom concept per product: placebo patch, xanomeline 54 mg/day patch, xanomeline 81 mg/day patch"}
+      - {field: dose_unit_source_value, from: [EX.EXDOSU], rule: copied}
+      - {field: visit_occurrence_id, from: [EX.VISITNUM], rule: "C4"}
+
+  - table: drug_exposure
+    source: CM
+    records: one per CM record with a start date (7,489 of 7,510; 21 have no CMSTDTC)
+    fields:
+      - {field: drug_exposure_id, from: [CM.USUBJID, CM.CMSEQ], rule: surrogate key}
+      - {field: person_id, from: [CM.USUBJID], rule: lookup}
+      - {field: drug_concept_id, from: [CM.CMDECOD, CM.CMTRT], vocabulary: RxNorm, rule: "CMDECOD (WHODrug name) where coded, else CMTRT (verbatim; CMDECOD is 'UNCODED' for 6,085) -> RxNorm / RxNorm Extension ingredient by name or synonym, then reviewed crosswalk (C5); 0 if unmatched"}
+      - {field: drug_exposure_start_date, from: [CM.CMSTDTC], rule: "partial dates per C2 (5,454 records)"}
+      - {field: drug_exposure_end_date, from: [CM.CMENDTC], rule: "partial per C2; missing (6,812) -> observation_period_end_date (D4)"}
+      - {field: verbatim_end_date, from: [CM.CMENDTC], rule: "CMENDTC when complete"}
+      - {field: drug_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: sig, from: [CM.CMDOSE, CM.CMDOSU, CM.CMDOSFRQ], rule: "e.g. '81 mg QD'"}
+      - field: route_concept_id
+        from: [CM.CMROUTE]
+        vocabulary: SNOMED
+        concepts: [4132161, 4263689, 4184451, 40486069, 4302612, 4262099, 4142048, 4262914, 4057765, 4292110, 4171047, 4023156, 4290759]
+        rule: "ORAL 4132161, TOPICAL 4263689, OPHTHALMIC 4184451, RESPIRATORY (INHALATION) 40486069, INTRAMUSCULAR 4302612, TRANSDERMAL 4262099, SUBCUTANEOUS 4142048, NASAL 4262914, VAGINAL 4057765, SUBLINGUAL 4292110, INTRAVENOUS 4171047, AURICULAR (OTIC) 4023156, RECTAL 4290759"
+      - {field: route_source_value, from: [CM.CMROUTE], rule: copied}
+      - {field: drug_source_value, from: [CM.CMTRT], rule: copied}
+      - {field: drug_source_concept_id, from: [CM.CMDECOD], vocabulary: WHODrug, rule: "0: WHODrug has no OMOP vocabulary (licensing gap)"}
+      - {field: dose_unit_source_value, from: [CM.CMDOSU], rule: copied}
+      - {field: visit_occurrence_id, from: [CM.VISITNUM], rule: "C4 (the visit at which the medication was recorded)"}
+
+  - table: measurement
+    source: LB
+    records: one per LB record with a result (59,580)
+    fields:
+      - {field: measurement_id, from: [LB.USUBJID, LB.LBSEQ], rule: surrogate key}
+      - {field: person_id, from: [LB.USUBJID], rule: lookup}
+      - field: measurement_concept_id
+        from: [LB.LBTESTCD, LB.LBCAT, LB.LBSTRESU]
+        vocabulary: LOINC
+        rule: >-
+          reviewed crosswalk of the 43 test codes to LOINC, built from the Athena LOINC table: component from
+          LBTEST, property from the SI unit (mmol/L -> Moles/volume, g/L -> Mass/volume, U/L -> Catalytic
+          activity/volume, GI/L -> Number/volume), system Ser/Plas for chemistry, Bld for haematology, Urine
+          for urinalysis; 0 if none fits
+      - {field: measurement_date, from: [LB.LBDTC], rule: date part}
+      - {field: measurement_datetime, from: [LB.LBDTC], rule: "when LBDTC has a time (59,355 records)"}
+      - {field: measurement_type_concept_id, concepts: [32856], rule: "32856 Lab"}
+      - {field: value_as_number, from: [LB.LBSTRESN], rule: "LBSTRESN; for results like '<3.42' the number, with operator_concept_id"}
+      - {field: operator_concept_id, from: [LB.LBSTRESC], vocabulary: Meas Value Operator, rule: "'<', '<=', '>', '>=' prefixes of LBSTRESC; concept resolved from the Athena download"}
+      - {field: value_as_concept_id, from: [LB.LBSTRESC], vocabulary: LOINC/SNOMED, rule: "categorical results (urinalysis colour, ketones; morphology grades) via a reviewed crosswalk; 0 if none"}
+      - {field: unit_concept_id, from: [LB.LBSTRESU], vocabulary: UCUM, rule: "crosswalk of the 12 units (mmol/L, GI/L -> 10*9/L, TI/L -> 10*12/L, fmol(Fe) -> fmol, ...)"}
+      - {field: range_low, from: [LB.LBSTNRLO], rule: copied}
+      - {field: range_high, from: [LB.LBSTNRHI], rule: copied}
+      - {field: visit_occurrence_id, from: [LB.VISITNUM], rule: "C4"}
+      - {field: measurement_source_value, from: [LB.LBTESTCD], rule: copied}
+      - {field: measurement_source_concept_id, from: [LB.LBTESTCD], vocabulary: CDISC, rule: "CDISC vocabulary concept of the test code if present in the Athena download, else 0"}
+      - {field: unit_source_value, from: [LB.LBSTRESU], rule: copied}
+      - {field: value_source_value, from: [LB.LBORRES], rule: "the result as collected"}
+
+  - table: measurement
+    source: VS
+    records: one per VS record with a result (29,635; the 8 'NOT DONE' records have none)
+    fields:
+      - {field: measurement_id, from: [VS.USUBJID, VS.VSSEQ], rule: surrogate key}
+      - {field: person_id, from: [VS.USUBJID], rule: lookup}
+      - field: measurement_concept_id
+        from: [VS.VSTESTCD, VS.VSPOS, VS.VSLOC]
+        vocabulary: LOINC
+        concepts: [3035856, 3009395, 3019962, 3013940, 40771526, 40771524, 3006322, 3025163, 3020891, 3025315, 3036277]
+        rule: >-
+          SYSBP standing 3035856 / supine 3009395; DIABP standing 3019962 / supine 3013940; PULSE standing
+          40771526 / supine 40771524; TEMP oral cavity 3006322, ear 3025163, no location 3020891; WEIGHT
+          3025315; HEIGHT 3036277
+      - {field: measurement_date, from: [VS.VSDTC], rule: copied}
+      - {field: measurement_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: value_as_number, from: [VS.VSSTRESN], rule: copied}
+      - {field: unit_concept_id, from: [VS.VSSTRESU], vocabulary: UCUM, concepts: [8876, 8541, 586323, 9529, 8582], rule: "mmHg 8876, BEATS/MIN 8541, C 586323, kg 9529, cm 8582"}
+      - {field: visit_occurrence_id, from: [VS.VISITNUM], rule: "C4"}
+      - {field: measurement_source_value, from: [VS.VSTESTCD], rule: copied}
+      - {field: unit_source_value, from: [VS.VSSTRESU], rule: copied}
+      - {field: value_source_value, from: [VS.VSORRES], rule: "the result as collected"}
+
+  - table: measurement
+    source: QS (D5)
+    records: one per QS record (121,749)
+    fields:
+      - {field: measurement_id, from: [QS.USUBJID, QS.QSSEQ], rule: surrogate key}
+      - {field: person_id, from: [QS.USUBJID], rule: lookup}
+      - {field: measurement_concept_id, from: [QS.QSTESTCD], vocabulary: SNOMED, concepts: [4157231], rule: "ACTOT -> 4157231 (approximation, D5); all other test codes -> 0"}
+      - {field: measurement_date, from: [QS.QSDTC], rule: copied}
+      - {field: measurement_type_concept_id, from: [QS.QSDRVFL], concepts: [32809, 32880], rule: "QSDRVFL = Y (totals derived in SDTM) -> 32880, else 32809"}
+      - {field: value_as_number, from: [QS.QSSTRESN], rule: copied}
+      - {field: unit_concept_id, from: [QS.QSSTRESU], vocabulary: UCUM, concepts: [8555], rule: "sec -> 8555; no unit otherwise"}
+      - {field: visit_occurrence_id, from: [QS.VISITNUM], rule: "C4"}
+      - {field: measurement_source_value, from: [QS.QSTESTCD], rule: copied}
+      - {field: measurement_source_concept_id, from: [QS.QSCAT, QS.QSTESTCD, QS.QSTEST, QS.QSSCAT], vocabulary: CDISCPILOT01, rule: "custom concept per (QSCAT, QSTESTCD), named from QSTEST with the instrument (QSCAT) and NPI-X domain (QSSCAT)"}
+      - {field: unit_source_value, from: [QS.QSSTRESU], rule: copied}
+      - {field: value_source_value, from: [QS.QSORRES], rule: "the answer as collected"}
+
+  - table: observation
+    source: SC
+    records: one per SC record (254)
+    fields:
+      - {field: observation_id, from: [SC.USUBJID, SC.SCSEQ], rule: surrogate key}
+      - {field: person_id, from: [SC.USUBJID], rule: lookup}
+      - {field: observation_concept_id, from: [SC.SCTESTCD], vocabulary: LOINC, concepts: [42528764], rule: "EDLEVEL -> 42528764 Years of education"}
+      - {field: observation_date, from: [SC.SCDTC], rule: copied}
+      - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: value_as_number, from: [SC.SCSTRESN], rule: copied}
+      - {field: observation_source_value, from: [SC.SCTESTCD], rule: copied}
+      - {field: value_source_value, from: [SC.SCORRES], rule: copied}
+
+  - table: observation
+    source: DS disposition events, SUPPDS
+    records: >-
+      one per DSCAT = DISPOSITION EVENT record (306), plus one per SUPPDS ENTCRIT record (3). The 290 OTHER
+      EVENT records (final lab visit, final retrieval visit) are protocol milestones already present as visits
+      and are not loaded
+    fields:
+      - {field: observation_id, from: [DS.USUBJID, DS.DSSEQ], rule: surrogate key}
+      - {field: person_id, from: [DS.USUBJID], rule: lookup}
+      - field: observation_concept_id
+        from: [DS.DSDECOD, DS.DSCAT, SUPPDS.QNAM]
+        vocabulary: SNOMED
+        concepts: [40482840, 40480675, 44811247, 4087907]
+        rule: >-
+          COMPLETED 40482840; SCREEN FAILURE 40480675; LOST TO FOLLOW-UP 44811247; ADVERSE EVENT, WITHDRAWAL BY
+          SUBJECT, STUDY TERMINATED BY SPONSOR, PROTOCOL VIOLATION, LACK OF EFFICACY, PHYSICIAN DECISION, DEATH
+          -> 4087907 Patient withdrawn from trial. SUPPDS ENTCRIT (protocol entry criteria not met) -> 40480675,
+          linked to its DS record (C6)
+      - {field: observation_date, from: [DS.DSSTDTC], rule: copied}
+      - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: value_as_string, from: [DS.DSDECOD, SUPPDS.QVAL], rule: "the reason (DSDECOD) for 4087907 records"}
+      - {field: observation_source_value, from: [DS.DSDECOD, SUPPDS.QLABEL], rule: copied}
+      - {field: observation_source_concept_id, from: [DS.DSDECOD], vocabulary: CDISCPILOT01, rule: "custom concept per disposition term"}
+      - {field: value_source_value, from: [DS.DSTERM], rule: "the reported term"}
+      - {field: visit_occurrence_id, from: [DS.VISITNUM], rule: "C4"}
+      - {field: observation_event_id, from: [SUPPDS.IDVAR, SUPPDS.IDVARVAL], rule: "ENTCRIT records: observation_id of the DS record"}
+      - {field: obs_event_field_concept_id, concepts: [1147165], rule: "ENTCRIT records: 1147165"}
+
+  - table: observation
+    source: DM (enrolment and arm)
+    records: "enrolment: one per subject (306); arm: planned and actual, one each per randomised subject (2 x 254)"
+    fields:
+      - {field: observation_id, from: [DM.USUBJID], rule: surrogate key}
+      - {field: person_id, from: [DM.USUBJID], rule: lookup}
+      - {field: observation_concept_id, concepts: [37017402, 618771], rule: "enrolment -> 37017402 Entered into drug clinical trial; arm -> 618771 Clinical trial arm"}
+      - {field: observation_date, from: [DM.RFSTDTC, SV.SVSTDTC], rule: "enrolment: first SV date; arm: RFSTDTC (first dose; SDTM has no randomisation date)"}
+      - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: value_as_string, from: [DM.STUDYID, DM.ARM, DM.ACTARM], rule: "enrolment: STUDYID; arm: ARM (planned) or ACTARM (actual)"}
+      - {field: qualifier_source_value, rule: "arm: 'PLANNED' or 'ACTUAL'"}
+      - {field: observation_source_value, from: [DM.ARMCD, DM.ACTARMCD], rule: "arm: ARMCD or ACTARMCD"}
+      - {field: observation_source_concept_id, from: [DM.ARMCD], vocabulary: CDISCPILOT01, rule: "arm: custom concept per arm"}
+
+  - table: fact_relationship
+    source: RELREC
+    records: "two per AE-DS pair (278): RELREC links each of 95 DS records to the 1 to 4 AEs (139) that led to discontinuation"
+    fields:
+      - {field: domain_concept_id_1, concepts: [19, 27], rule: "19 Condition for the AE, 27 Observation for the DS record"}
+      - {field: fact_id_1, from: [RELREC.RDOMAIN, RELREC.IDVAR, RELREC.IDVARVAL, RELREC.USUBJID], rule: "condition_occurrence_id (AE) or observation_id (DS)"}
+      - {field: domain_concept_id_2, concepts: [19, 27], rule: "the other record's domain"}
+      - {field: fact_id_2, from: [RELREC.RELID], rule: "the other record of the same RELID"}
+      - {field: relationship_concept_id, concepts: [45754811, 45754810], rule: "AE -> DS 45754811 Causes; DS -> AE 45754810 Caused by"}
+
+  - table: episode
+    source: SE (treatment elements)
+    records: "one per SE record with ETCD PBO, LO, HIS, HIM or HIE (356)"
+    fields:
+      - {field: episode_id, from: [SE.USUBJID, SE.SESEQ], rule: surrogate key}
+      - {field: person_id, from: [SE.USUBJID], rule: lookup}
+      - {field: episode_concept_id, concepts: [32531], rule: "32531 Treatment Regimen"}
+      - {field: episode_start_date, from: [SE.SESTDTC], rule: copied}
+      - {field: episode_end_date, from: [SE.SEENDTC], rule: copied}
+      - {field: episode_number, from: [SE.SESEQ], rule: "order of the subject's treatment elements"}
+      - {field: episode_object_concept_id, from: [SE.ETCD], concepts: [19047135, 1735454], rule: "PBO -> 19047135 placebo; LO, HIS, HIM, HIE -> 1735454 xanomeline"}
+      - {field: episode_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: episode_source_value, from: [SE.ETCD, SE.ELEMENT], rule: "ETCD"}
+      - {field: episode_source_concept_id, from: [SE.ETCD], vocabulary: CDISCPILOT01, rule: "custom concept per element (keeps the 54 / 81 / 54 mg high-dose titration steps)"}
+
+  - table: episode_event
+    source: EX, SE
+    records: one per drug_exposure (EX) inside a treatment episode
+    fields:
+      - {field: episode_id, from: [SE.SESEQ], rule: "the episode whose dates contain the exposure start"}
+      - {field: event_id, from: [EX.EXSEQ], rule: drug_exposure_id}
+      - {field: episode_event_field_concept_id, concepts: [1147094], rule: "1147094"}
+
+  - table: cohort_definition
+    source: SUPPDM, DM
+    records: "9: populations ITT, SAFETY, EFFICACY, COMPLT8, COMPLT16, COMPLT24 (SUPPDM) and the 3 planned arms"
+    fields:
+      - {field: cohort_definition_id, from: [SUPPDM.QNAM, DM.ARMCD], rule: "1 to 9"}
+      - {field: cohort_definition_name, from: [SUPPDM.QLABEL, DM.ARM], rule: "e.g. 'Efficacy Population Flag', 'Xanomeline High Dose'"}
+      - {field: cohort_definition_description, rule: "the population rule from the ADaM define.xml and SAP"}
+      - {field: definition_type_concept_id, concepts: [32880], rule: "32880"}
+      - {field: subject_concept_id, concepts: [1147314], rule: "1147314 person"}
+
+  - table: cohort
+    source: SUPPDM, DM (results schema)
+    records: "one per subject in each population (QVAL = Y) or planned arm"
+    fields:
+      - {field: cohort_definition_id, from: [SUPPDM.QNAM, DM.ARMCD], rule: lookup}
+      - {field: subject_id, from: [SUPPDM.USUBJID, SUPPDM.QVAL], rule: "person_id where QVAL = Y"}
+      - {field: cohort_start_date, from: [DM.RFSTDTC], rule: "RFSTDTC"}
+      - {field: cohort_end_date, rule: "observation_period_end_date"}
+
+  - table: cdm_source
+    source: TS, sources.yaml
+    records: one row
+    fields:
+      - {field: cdm_source_name, from: [TS.TSPARMCD, TS.TSVAL], rule: "TS TITLE"}
+      - {field: cdm_source_abbreviation, from: [DM.STUDYID], rule: "CDISCPILOT01"}
+      - {field: cdm_holder, rule: "'cdisc-pilot-omop portfolio build'"}
+      - {field: source_release_date, rule: "date of the pinned CDISC repository commit (2024-12-20)"}
+      - {field: cdm_release_date, rule: build date}
+      - {field: cdm_version, rule: "'5.4'"}
+      - {field: cdm_version_concept_id, concepts: [756265], rule: "756265"}
+      - {field: vocabulary_version, rule: "vocabulary_version of the 'None' row in the Athena download"}
+      - {field: source_description, from: [TS.TSPARM], rule: "indication, phase, design and treatments from TS"}
+      - {field: source_documentation_reference, rule: "URL of the CDISC repository at the pinned commit"}
+
+  - table: metadata
+    source: TS, TI
+    records: "one per TS record (33) and per TI criterion (31)"
+    fields:
+      - {field: metadata_id, from: [TS.TSSEQ, TI.IETESTCD], rule: surrogate key}
+      - {field: metadata_concept_id, rule: "0 (no concept for trial summary parameters)"}
+      - {field: metadata_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: name, from: [TS.TSPARMCD, TI.IETESTCD, TI.IECAT], rule: "TSPARMCD; for TI, IECAT and IETESTCD"}
+      - {field: value_as_string, from: [TS.TSVAL, TI.IETEST], rule: copied}
+
+# Source information with no direct home in OMOP, and how it is handled.
+no_home:
+  - item: Arms and randomisation
+    sources: [DM.ARMCD, DM.ARM, DM.ACTARMCD, DM.ACTARM]
+    handling: observation + cohort
+    detail: >-
+      Planned and actual arm as observations 618771 with custom source concepts, and the planned arms as
+      cohorts. SDTM has no randomisation date or stratification; RFSTDTC (first dose) stands in for the date.
+  - item: Epochs and trial elements
+    sources: [TA.*, TE.*, SE.SEUPDES]
+    handling: episode (treatment elements) + documented loss
+    detail: >-
+      Treatment elements become Treatment Regimen episodes (32531). Screening, follow-up and unplanned elements
+      and the epoch labels have no standard Episode-domain concept, and custom concepts cannot fill
+      episode_concept_id: they are lost. The element rules (TE) and arm/epoch design (TA) are lost.
+  - item: Planned visits and their schedule
+    sources: [TV.*, "*.VISITDY"]
+    handling: custom concept + documented loss
+    detail: >-
+      Actual visits are kept. VISITNUM survives as a custom visit_source_concept_id; the planned study day and
+      the visit schedule (TV) are lost.
+  - item: Study day (--DY)
+    sources: [DM.DMDY, AE.AESTDY, AE.AEENDY, MH.MHDY, CM.CMSTDY, CM.CMENDY, EX.EXSTDY, EX.EXENDY, LB.LBDY, VS.VSDY, QS.QSDY, DS.DSSTDY, SC.SCDY]
+    handling: documented loss (derivable)
+    detail: >-
+      Not stored. Recomputable from the record date and RFSTDTC, which survives as the arm observation date;
+      the SDTM convention (no day 0) has to travel with the data.
+  - item: Reference dates
+    sources: [DM.RFENDTC, DM.RFXSTDTC, DM.RFXENDTC]
+    handling: documented loss (derivable)
+    detail: First and last exposure dates are in drug_exposure; RFENDTC is not stored.
+  - item: Baseline and analysis flags
+    sources: [LB.LBBLFL, VS.VSBLFL, QS.QSBLFL, SUPPAE.*, SUPPLB.*]
+    handling: documented loss (derivable by rule)
+    detail: >-
+      Baseline flags (--BLFL), the SDTM treatment-emergent flag (SUPPAE AETRTEM), the lab endpoint flag and the
+      result/upper-limit ratio (SUPPLB) have no OMOP field. They can be re-derived only if the rule travels
+      with the data; step 5 measures what changes.
+  - item: Population flags
+    sources: [SUPPDM.QNAM, SUPPDM.QVAL, SUPPDM.QLABEL]
+    handling: cohort
+    detail: Each population is a cohort_definition with its rule as description; members are cohort rows.
+  - item: Imputed dates and imputation flags
+    sources: [AE.AESTDTC, CM.CMSTDTC, CM.CMENDTC]
+    handling: documented loss (flag)
+    detail: >-
+      Partial dates are completed (C2) because OMOP dates are full dates; that a date was imputed, and which
+      part, is lost. The step 5 audit counts the records.
+  - item: Medical history onset dates
+    sources: [MH.MHSTDTC]
+    handling: documented loss (D2)
+    detail: MH is dated at the start of the observation period by convention; onset dates (959 known) are lost.
+  - item: MedDRA hierarchy
+    sources: [AE.AELLT, AE.AELLTCD, AE.AEPTCD, AE.AEHLT, AE.AEHLTCD, AE.AEHLGT, AE.AEHLGTCD, AE.AEBODSYS, AE.AEBDSYCD, AE.AESOC, AE.AESOCCD, MH.MHLLT, MH.MHHLT, MH.MHHLGT, MH.MHBODSYS]
+    handling: documented loss (licensing gap)
+    detail: >-
+      MedDRA is licensed (step 1); the pilot's code variables are empty and HLT/HLGT are masked. The PT text
+      survives as the source value and is mapped to SNOMED; LLT, HLT, HLGT and SOC are lost. SNOMED's own
+      hierarchy replaces the SOC grouping, not one for one.
+  - item: Verbatim terms
+    sources: [AE.AETERM, MH.MHTERM]
+    handling: documented loss
+    detail: The coded term is the source value; the verbatim (86% masked in MH) is not stored.
+  - item: CDISC controlled terminology
+    sources: [LB.LBTEST, VS.VSTEST, SC.SCTEST]
+    handling: source values + CDISC source concepts where a field exists
+    detail: >-
+      Submission values stay in *_source_value. The OMOP CDISC vocabulary (non-standard) fills source concept
+      fields where they exist (gender, race, ethnicity, lab test); test names and codelist identities are
+      otherwise lost.
+  - item: Investigational product without a standard product concept
+    sources: [EX.EXDOSFRM, EX.EXDOSFRQ]
+    handling: custom concept
+    detail: >-
+      Xanomeline has a standard RxNorm ingredient (1735454); the pilot's transdermal patch and its 54 / 81 mg
+      daily doses have no RxNorm product, so the ingredient is the standard concept and the product is a custom
+      source concept. Dose per day survives in the custom concept and sig.
+  - item: Questionnaires without standard concepts
+    sources: [QS.QSSCAT, QS.QSDRVFL]
+    handling: custom concept (D5)
+    detail: >-
+      135 of 136 QS test codes have no standard concept; their identity is kept only in custom source concepts.
+      The derived-record flag becomes the type concept 32880.
+  - item: AE attributes without standard concepts
+    sources: [AE.AEREL, AE.AESER]
+    handling: custom concept
+    detail: Seriousness, causality, outcome and the seriousness criteria are observations with concept 0 and custom source concepts.
+  - item: Original-unit results and ranges
+    sources: [LB.LBORRESU, LB.LBORNRLO, LB.LBORNRHI, VS.VSORRESU, SC.SCORRESU, QS.QSORRESU]
+    handling: documented loss
+    detail: Standardised results, units and ranges are kept; the collected result text is value_source_value; original units and ranges are lost.
+  - item: Vital-sign timepoints
+    sources: [VS.VSTPT, VS.VSTPTNUM, VS.VSELTM, VS.VSTPTREF]
+    handling: documented loss
+    detail: >-
+      Position survives through the LOINC concept, but standing for 1 minute and standing for 3 minutes become
+      the same concept on the same date.
+  - item: Medication indication and class
+    sources: [CM.CMINDC, CM.CMCLAS]
+    handling: documented loss
+    detail: OMOP has no indication field; CMCLAS (ATC text, 81% UNCODED) is replaced by the RxNorm-to-ATC hierarchy.
+  - item: Record keys
+    sources: ["*.*SEQ", "*.IDVAR", "*.IDVARVAL", RELREC.RELTYPE]
+    handling: lineage table outside the CDM (C3)
+    detail: SDTM sequence numbers and SUPP/RELREC keys are used to build OMOP rows and kept in the lineage table.
+
+dropped:
+  - {sources: ["*.DOMAIN", "*.RDOMAIN"], reason: "implied by the target table"}
+  - {sources: ["*.STUDYID"], reason: "single study; carried once (cdm_source, enrolment observation)"}
+  - {sources: ["*.USUBJID"], reason: "join key; becomes person_id"}
+  - {sources: ["*.VISIT"], reason: "label of VISITNUM; carried once as visit_source_value"}
+  - {sources: ["*.VISITNUM"], reason: "join key to visit_occurrence"}
+  - {sources: ["*.*SPID"], reason: "sponsor-defined identifier, no analytic content"}
+  - {sources: ["*.QORIG", "*.QEVAL"], reason: "origin metadata of supplemental qualifiers"}
+  - {sources: [DM.SUBJID], reason: "redundant with USUBJID"}
+  - {sources: [DM.AGEU], reason: "always YEARS; age becomes year_of_birth"}
+  - {sources: [DM.DMDTC], reason: "date of collection of demographics"}
+  - {sources: [DM.RFICDTC], reason: "empty in the pilot"}
+  - {sources: [AE.AEACN, TI.TIRL], reason: "empty in the pilot"}
+  - {sources: [AE.AEDTC, MH.MHDTC, CM.CMDTC, DS.DSDTC], reason: "date of collection; the event dates are used"}
+  - {sources: [LB.LBNRIND], reason: "derivable from value and reference range"}
+  - {sources: [VS.VSSTRESC, QS.QSSTRESC, SC.SCSTRESC, SC.SCSTRESU], reason: "character copy of the standard result or unit"}
+  - {sources: [VS.VSSTAT], reason: "8 'NOT DONE' records carry no result and are not loaded"}
+  - {sources: [SC.SCCAT], reason: "single category"}
