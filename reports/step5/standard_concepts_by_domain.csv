@@ -1,0 +1,17 @@
+sdtm_domain,omop_table,concept_field,omop_rows,rows_with_standard_concept,pct_standard
+AE,condition_occurrence,condition_concept_id,1191,0,0.0
+AE,observation,observation_concept_id (value_as_concept_id for medical history),4803,1191,24.8
+CM,drug_exposure,drug_concept_id,7489,0,0.0
+DM,death,cause_concept_id,3,0,0.0
+DM,observation,observation_concept_id (value_as_concept_id for medical history),814,814,100.0
+DM,person,gender_concept_id,306,306,100.0
+DS,observation,observation_concept_id (value_as_concept_id for medical history),306,306,100.0
+EX,drug_exposure,drug_concept_id,591,591,100.0
+LB,measurement,measurement_concept_id,59580,0,0.0
+MH,observation,observation_concept_id (value_as_concept_id for medical history),3635,1817,50.0
+QS,measurement,measurement_concept_id,121749,818,0.7
+SC,observation,observation_concept_id (value_as_concept_id for medical history),254,254,100.0
+SE,episode,episode_concept_id,356,356,100.0
+SUPPDS,observation,observation_concept_id (value_as_concept_id for medical history),3,3,100.0
+SV,visit_occurrence,visit_concept_id,3559,3559,100.0
+VS,measurement,measurement_concept_id,29635,29635,100.0

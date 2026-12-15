@@ -1,0 +1,3 @@
+analysis,cause,subjects,subjects_missing_in_omop,explanation
+OMOP,locf,79,79,no week 24 assessment: ADaM carries the last post-baseline value forward (LOCF); OMOP has no imputed record
+OMOP,window_other_visit,40,39,"ADaM's Week 24 window (study day > 140, closest to day 168) takes an assessment from a visit not labelled WEEK 24"

@@ -114,6 +114,15 @@ def _build_report(args: argparse.Namespace) -> None:
     print(f"wrote {out}")
 
 
+def _audit(args: argparse.Namespace) -> None:
+    from .audit import run_audit
+    from .db import connect
+
+    with connect() as conn:
+        out = run_audit(conn, REPO)
+    print(f"wrote {out}")
+
+
 def _dbt(args: argparse.Namespace) -> None:
     import subprocess
     import sys
@@ -171,6 +180,9 @@ def main(argv: list[str] | None = None) -> None:
 
     r = sub.add_parser("build-report", help="step 4 report: build counts, coverage, date checks, dbt tests, DQD")
     r.set_defaults(func=_build_report)
+
+    a = sub.add_parser("audit", help="step 5 information-loss audit: ADaM against OMOP")
+    a.set_defaults(func=_audit)
 
     b = sub.add_parser("dbt", help="run dbt on dbt/ with the .env connection, e.g. 'cdisc-omop dbt build'")
     b.add_argument("dbt_args", nargs=argparse.REMAINDER)

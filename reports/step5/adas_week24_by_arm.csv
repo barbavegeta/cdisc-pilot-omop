@@ -1,0 +1,13 @@
+analysis,arm,n,mean_baseline,mean_week24,mean_change,sd_change
+"ADaM (ADQSADAS, LOCF)",Placebo,79,24.12,26.67,2.54,5.8
+"ADaM (ADQSADAS, LOCF)",Xanomeline Low Dose,81,24.41,26.4,2.0,5.55
+"ADaM (ADQSADAS, LOCF)",Xanomeline High Dose,74,21.3,22.77,1.47,4.26
+"ADaM, observed cases only",Placebo,65,23.58,25.72,2.15,5.99
+"ADaM, observed cases only",Xanomeline Low Dose,49,24.35,25.6,1.25,6.05
+"ADaM, observed cases only",Xanomeline High Dose,41,20.07,21.77,1.7,4.74
+OMOP,Placebo,59,23.2,25.26,2.06,5.89
+OMOP,Xanomeline Low Dose,27,24.01,23.99,-0.01,5.97
+OMOP,Xanomeline High Dose,30,20.53,21.81,1.27,4.51
+OMOP + SAP rules,Placebo,79,24.12,26.67,2.54,5.8
+OMOP + SAP rules,Xanomeline Low Dose,81,24.41,26.4,2.0,5.55
+OMOP + SAP rules,Xanomeline High Dose,74,21.3,22.77,1.47,4.26

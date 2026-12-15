@@ -1,0 +1,5 @@
+measure,value
+distinct preferred terms (AEDECOD) among ADaM TEAEs,230
+distinct standard condition concepts among OMOP TEAEs,0
+OMOP TEAE records on concept 0 (no standard concept),1126
+OMOP TEAE records,1126
