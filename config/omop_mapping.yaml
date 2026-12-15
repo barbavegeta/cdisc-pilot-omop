@@ -16,7 +16,9 @@ meta:
     2026-12-14 on the public OHDSI WebAPI (api.ohdsi.org, vocabulary release v5.0 27-FEB-25): every fixed
     concept is valid with the listed vocabulary and code. The build checks them again against the Athena
     download in data/vocab/ and stops on any that is missing, invalid or non-standard, except the Domain and
-    Relationship concepts (19, 27, 45754810, 45754811), which are non-standard by design.
+    Relationship concepts (10, 19, 21, 27, 45754810, 45754811), which are non-standard by design. Amended
+    2026-12-15 against Athena release v5.0 29-AUG-26: 4087907 'Patient withdrawn from trial' is retired there
+    and replaced by its successor 37470332 'Withdrawn from clinical trial'.
   decisions_approved: "2026-12-14"
   custom_vocabulary:
     vocabulary_id: CDISCPILOT01
@@ -57,14 +59,21 @@ conventions:
       OMOP vocabulary. Match: case-insensitive exact match of the term to a standard concept's name or
       synonym (SNOMED for AE and MH; RxNorm or RxNorm Extension ingredient for CM), then manual review of the
       rest, recorded in a reviewed crosswalk file. Unmatched terms get concept 0. A record goes to the table of
-      its standard concept's domain (an AE term mapping to an Observation-domain concept goes to observation).
+      its standard concept's domain: an AE term mapping to a Condition concept goes to condition_occurrence, to
+      an Observation concept to observation, to a Procedure concept to procedure_occurrence and to a
+      Measurement concept to measurement. Amended 2026-12-15 while building the crosswalks
+      (`cdisc-omop crosswalk`): a brand or salt name whose RxNorm links lead to one ingredient takes that
+      ingredient; a combination product takes the RxNorm clinical drug form that lists all its ingredients,
+      because one ingredient concept would lose the others. A term with no equivalent takes the nearest broader
+      concept, noted in config/crosswalk_review.
   - id: C6
     topic: Linked attributes
     rule: >-
       Attributes with no field of their own (AE severity, seriousness, causality, outcome; MH severity and
       onset date; the SUPPDS entry-criteria flag) become observation records pointing at their parent record through
       observation_event_id and obs_event_field_concept_id (1147127 condition_occurrence.condition_occurrence_id,
-      1147165 observation.observation_id; CDM v5.4 field concepts).
+      1147165 observation.observation_id, 1147082 procedure_occurrence.procedure_occurrence_id, 1147138
+      measurement.measurement_id; CDM v5.4 field concepts).
   - id: C7
     topic: Observation period
     rule: >-
@@ -75,6 +84,13 @@ conventions:
       starting at the first SV date left them outside it, where OHDSI tools ignore them.
       Medical history onset dates and medication starts before the period stay where the conventions put them
       (D2, D4).
+  - id: C8
+    topic: Eras
+    rule: >-
+      condition_era and drug_era are derived from condition_occurrence and drug_exposure as in the OHDSI era
+      scripts: records of one person and concept (for drugs, the RxNorm ingredient from concept_ancestor) that
+      are at most 30 days apart form one era; a condition without an end date lasts one day. Concept 0 has no
+      era. Added 2026-12-15, when the Athena vocabulary made the ingredient roll-up possible.
 
 decisions:
   - id: D1
@@ -185,14 +201,18 @@ fixed_concepts:
   - {concept_id: 40482840, name: Completion of clinical trial, vocabulary: SNOMED, code: "443729008", domain: "Observation", class: "Clinical Finding", standard: "S"}
   - {concept_id: 40480675, name: Does not meet eligibility criteria for clinical trial, vocabulary: SNOMED, code: "444734003", domain: "Observation", class: "Clinical Finding", standard: "S"}
   - {concept_id: 44811247, name: Lost to clinical trial follow-up, vocabulary: SNOMED, code: "873211000000106", domain: "Observation", class: "Clinical Finding", standard: "S"}
-  - {concept_id: 4087907, name: Patient withdrawn from trial, vocabulary: SNOMED, code: "185924006", domain: "Observation", class: "Clinical Finding", standard: "S"}
+  - {concept_id: 37470332, name: Withdrawn from clinical trial, vocabulary: SNOMED, code: "1304234009", domain: "Observation", class: "Clinical Finding", standard: "S"}
   - {concept_id: 32531, name: Treatment Regimen, vocabulary: Episode, code: OMOP4822256, domain: "Episode", class: "Treatment", standard: "S"}
   - {concept_id: 1147127, name: condition_occurrence.condition_occurrence_id, vocabulary: CDM, code: CDM183, domain: "Metadata", class: "Field", standard: "S"}
   - {concept_id: 1147165, name: observation.observation_id, vocabulary: CDM, code: CDM221, domain: "Metadata", class: "Field", standard: "S"}
+  - {concept_id: 1147082, name: procedure_occurrence.procedure_occurrence_id, vocabulary: CDM, code: CDM138, domain: "Metadata", class: "Field", standard: "S"}
+  - {concept_id: 1147138, name: measurement.measurement_id, vocabulary: CDM, code: CDM194, domain: "Metadata", class: "Field", standard: "S"}
   - {concept_id: 1147094, name: drug_exposure.drug_exposure_id, vocabulary: CDM, code: CDM150, domain: "Metadata", class: "Field", standard: "S"}
   - {concept_id: 1147314, name: person, vocabulary: CDM, code: CDM370, domain: "Metadata", class: "Table", standard: "S"}
   - {concept_id: 756265, name: OMOP CDM Version 5.4.0, vocabulary: CDM, code: CDM v5.4.0, domain: "Metadata", class: "CDM", standard: "S"}
   - {concept_id: 19, name: Condition, vocabulary: Domain, code: OMOP generated, domain: "Metadata", class: "Domain", standard: ""}
+  - {concept_id: 10, name: Procedure, vocabulary: Domain, code: OMOP generated, domain: "Metadata", class: "Domain", standard: ""}
+  - {concept_id: 21, name: Measurement, vocabulary: Domain, code: OMOP generated, domain: "Metadata", class: "Domain", standard: ""}
   - {concept_id: 27, name: Observation, vocabulary: Domain, code: OMOP generated, domain: "Metadata", class: "Domain", standard: ""}
   - {concept_id: 45754811, name: Causes (SNOMED), vocabulary: Relationship, code: OMOP generated, domain: "Metadata", class: "Relationship", standard: ""}
   - {concept_id: 45754810, name: Caused by (SNOMED), vocabulary: Relationship, code: OMOP generated, domain: "Metadata", class: "Relationship", standard: ""}
@@ -314,8 +334,44 @@ mappings:
       - {field: observation_source_value, from: [AE.AESEV], rule: "the SDTM variable name (AESEV, AESER, ...)"}
       - {field: observation_source_concept_id, vocabulary: CDISCPILOT01, rule: "custom concept per attribute"}
       - {field: value_source_value, from: [AE.AESEV], rule: "the submission value"}
-      - {field: observation_event_id, from: [AE.AESEQ], rule: "condition_occurrence_id of the AE"}
-      - {field: obs_event_field_concept_id, concepts: [1147127], rule: "1147127 (or the field concept of the table the AE was routed to)"}
+      - {field: observation_event_id, from: [AE.AESEQ], rule: "ID of the AE's row in the table it was routed to (C5)"}
+      - {field: obs_event_field_concept_id, concepts: [1147127, 1147165, 1147082, 1147138], rule: "field concept of that table (C6)"}
+
+  - table: observation
+    source: AE (Observation-domain terms, C5)
+    records: one per AE record whose concept is in the Observation domain
+    fields:
+      - {field: observation_id, from: [AE.AESEQ], rule: surrogate key}
+      - {field: person_id, from: [AE.USUBJID], rule: lookup}
+      - {field: observation_concept_id, from: [AE.AEDECOD], vocabulary: SNOMED, rule: "as condition_concept_id"}
+      - {field: observation_date, from: [AE.AESTDTC], rule: "C2; the table has no end date, so AEENDTC stays in the lineage table (C3)"}
+      - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: observation_source_value, from: [AE.AEDECOD], rule: copied}
+
+  - table: procedure_occurrence
+    source: AE (Procedure-domain terms, C5)
+    records: one per AE record whose concept is in the Procedure domain
+    fields:
+      - {field: procedure_occurrence_id, from: [AE.USUBJID, AE.AESEQ], rule: surrogate key}
+      - {field: person_id, from: [AE.USUBJID], rule: lookup}
+      - {field: procedure_concept_id, from: [AE.AEDECOD], vocabulary: SNOMED, rule: "as condition_concept_id"}
+      - {field: procedure_date, from: [AE.AESTDTC], rule: "C2"}
+      - {field: procedure_end_date, from: [AE.AEENDTC], rule: "C2; empty when missing"}
+      - {field: procedure_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: procedure_source_value, from: [AE.AEDECOD], rule: copied}
+      - {field: procedure_source_concept_id, rule: "0, as condition_source_concept_id"}
+
+  - table: measurement
+    source: AE (Measurement-domain terms, C5)
+    records: one per AE record whose concept is in the Measurement domain (a laboratory value out of range)
+    fields:
+      - {field: measurement_id, from: [AE.USUBJID, AE.AESEQ], rule: surrogate key}
+      - {field: person_id, from: [AE.USUBJID], rule: lookup}
+      - {field: measurement_concept_id, from: [AE.AEDECOD], vocabulary: SNOMED, rule: "as condition_concept_id; the concept carries the result, so there is no value"}
+      - {field: measurement_date, from: [AE.AESTDTC], rule: "C2; the table has no end date, so AEENDTC stays in the lineage table (C3)"}
+      - {field: measurement_type_concept_id, concepts: [32809], rule: "32809"}
+      - {field: measurement_source_value, from: [AE.AEDECOD], rule: copied}
+      - {field: measurement_source_concept_id, rule: "0, as condition_source_concept_id"}
 
   - table: death
     source: DM, AE
@@ -336,8 +392,8 @@ mappings:
       - {field: observation_concept_id, vocabulary: LOINC, concepts: [43054928], rule: "43054928 Medical history (CDM v5.4 convention)"}
       - {field: observation_date, rule: "the person's observation_period_start_date (CDM v5.4 convention)"}
       - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
-      - {field: value_as_concept_id, from: [MH.MHDECOD], vocabulary: SNOMED, rule: "preferred term -> SNOMED as for AE (C5)"}
-      - {field: observation_source_value, from: [MH.MHDECOD], rule: copied}
+      - {field: value_as_concept_id, from: [MH.MHDECOD, MH.MHTERM], vocabulary: SNOMED, rule: "preferred term -> SNOMED as for AE (C5); MHTERM for the 254 primary diagnosis records, which have no MHDECOD (all ALZHEIMER'S DISEASE)"}
+      - {field: observation_source_value, from: [MH.MHDECOD, MH.MHTERM], rule: "MHDECOD, else MHTERM"}
       - {field: qualifier_source_value, from: [MH.MHCAT], rule: "PRIMARY DIAGNOSIS, HISTORICAL DIAGNOSIS, SIGNIFICANT PRE-EXISTING CONDITION"}
       - {field: visit_occurrence_id, from: [MH.VISITNUM], rule: "C4"}
 
@@ -428,7 +484,7 @@ mappings:
       - {field: measurement_datetime, from: [LB.LBDTC], rule: "when LBDTC has a time (59,355 records)"}
       - {field: measurement_type_concept_id, concepts: [32856], rule: "32856 Lab"}
       - {field: value_as_number, from: [LB.LBSTRESN], rule: "LBSTRESN; for results like '<3.42' the number, with operator_concept_id"}
-      - {field: operator_concept_id, from: [LB.LBSTRESC], vocabulary: Meas Value Operator, rule: "'<', '<=', '>', '>=' prefixes of LBSTRESC; concept resolved from the Athena download"}
+      - {field: operator_concept_id, from: [LB.LBSTRESC], vocabulary: SNOMED, rule: "'<', '<=', '>', '>=' prefixes of LBSTRESC; SNOMED concept of domain Meas Value Operator, resolved from the Athena download"}
       - {field: value_as_concept_id, from: [LB.LBSTRESC], vocabulary: LOINC/SNOMED, rule: "categorical results (urinalysis colour, ketones; morphology grades) via a reviewed crosswalk; 0 if none"}
       - {field: unit_concept_id, from: [LB.LBSTRESU], vocabulary: UCUM, rule: "crosswalk of the 12 units (mmol/L, GI/L -> 10*9/L, TI/L -> 10*12/L, fmol(Fe) -> fmol, ...)"}
       - {field: range_low, from: [LB.LBSTNRLO], rule: copied}
@@ -504,15 +560,15 @@ mappings:
       - field: observation_concept_id
         from: [DS.DSDECOD, DS.DSCAT, SUPPDS.QNAM]
         vocabulary: SNOMED
-        concepts: [40482840, 40480675, 44811247, 4087907]
+        concepts: [40482840, 40480675, 44811247, 37470332]
         rule: >-
           COMPLETED 40482840; SCREEN FAILURE 40480675; LOST TO FOLLOW-UP 44811247; ADVERSE EVENT, WITHDRAWAL BY
           SUBJECT, STUDY TERMINATED BY SPONSOR, PROTOCOL VIOLATION, LACK OF EFFICACY, PHYSICIAN DECISION, DEATH
-          -> 4087907 Patient withdrawn from trial. SUPPDS ENTCRIT (protocol entry criteria not met) -> 40480675,
+          -> 37470332 Withdrawn from clinical trial. SUPPDS ENTCRIT (protocol entry criteria not met) -> 40480675,
           linked to its DS record (C6)
       - {field: observation_date, from: [DS.DSSTDTC], rule: copied}
       - {field: observation_type_concept_id, concepts: [32809], rule: "32809"}
-      - {field: value_as_string, from: [DS.DSDECOD, SUPPDS.QVAL], rule: "the reason (DSDECOD) for 4087907 records"}
+      - {field: value_as_string, from: [DS.DSDECOD, SUPPDS.QVAL], rule: "the reason (DSDECOD) for 37470332 records"}
       - {field: observation_source_value, from: [DS.DSDECOD, SUPPDS.QLABEL], rule: copied}
       - {field: observation_source_concept_id, from: [DS.DSDECOD], vocabulary: CDISCPILOT01, rule: "custom concept per disposition term"}
       - {field: value_source_value, from: [DS.DSTERM], rule: "the reported term"}
@@ -671,7 +727,7 @@ no_home:
   - item: Verbatim terms
     sources: [AE.AETERM, MH.MHTERM]
     handling: documented loss
-    detail: The coded term is the source value; the verbatim (86% masked in MH) is not stored.
+    detail: The coded term is the source value; the verbatim (86% masked in MH) is stored only where there is no coded term (the MH primary diagnosis).
   - item: CDISC controlled terminology
     sources: [LB.LBTEST, VS.VSTEST, SC.SCTEST]
     handling: source values + CDISC source concepts where a field exists

@@ -2,14 +2,15 @@
 {%- set checks = [
     ('person', 'gender_concept_id', 'DM'), ('person', 'race_concept_id', 'DM'),
     ('person', 'ethnicity_concept_id', 'DM'), ('visit_occurrence', 'visit_concept_id', 'SV'),
-    ('condition_occurrence', 'condition_concept_id', none), ('drug_exposure', 'drug_concept_id', none),
+    ('condition_occurrence', 'condition_concept_id', none), ('procedure_occurrence', 'procedure_concept_id', none),
+    ('drug_exposure', 'drug_concept_id', none),
     ('drug_exposure', 'route_concept_id', none), ('measurement', 'measurement_concept_id', none),
     ('measurement', 'unit_concept_id', none), ('observation', 'observation_concept_id', none),
     ('observation', 'value_as_concept_id', none), ('death', 'cause_concept_id', 'DM'),
     ('episode', 'episode_object_concept_id', 'SE')
 ] %}
 {%- set id_cols = {'person': 'person_id', 'visit_occurrence': 'visit_occurrence_id',
-    'condition_occurrence': 'condition_occurrence_id', 'drug_exposure': 'drug_exposure_id',
+    'condition_occurrence': 'condition_occurrence_id', 'procedure_occurrence': 'procedure_occurrence_id', 'drug_exposure': 'drug_exposure_id',
     'measurement': 'measurement_id', 'observation': 'observation_id', 'death': 'person_id', 'episode': 'episode_id'} %}
 
 {%- for table, field, fixed_domain in checks %}

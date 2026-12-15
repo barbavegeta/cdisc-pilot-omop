@@ -1,4 +1,4 @@
--- measurement <- LB, VS, QS (step 3, sections 3.13 to 3.15). IDs follow block, USUBJID, sequence number (C3).
+-- measurement <- LB, VS, QS and AE terms in the Measurement domain (step 3). IDs follow block, USUBJID, sequence number (C3).
 {%- set cols = [
     ["block", "integer"], ["usubjid", "text"], ["person_id", "integer"],
     ["measurement_concept_id", "integer"], ["measurement_date", "date"], ["measurement_datetime", "timestamp"],
@@ -20,7 +20,7 @@ vmap as (
 operators as (
     select concept_name as symbol, concept_id
     from {{ ref('concept') }}
-    where vocabulary_id = 'Meas Value Operator' and standard_concept = 'S' and invalid_reason is null
+    where domain_id = 'Meas Value Operator' and vocabulary_id = 'SNOMED' and standard_concept = 'S' and invalid_reason is null
 ),
 
 lb_parsed as (
@@ -100,10 +100,25 @@ qs as (
     left join {{ ref('int_custom_concepts') }} as c on c.concept_class_id = 'QS Test' and c.concept_code = q.qstestcd
 ),
 
+-- 4. AE terms whose standard concept is a laboratory or other measurement finding (C5); the concept holds the result
+ae as (
+    select {{ typed_columns(cols, {
+        "block": "4", "usubjid": "a.usubjid", "person_id": "a.person_id",
+        "measurement_concept_id": "a.condition_concept_id", "measurement_date": "a.start_date",
+        "measurement_type_concept_id": "32809", "measurement_source_value": "a.aedecod",
+        "measurement_source_concept_id": "0",
+        "lin_domain": "'AE'", "lin_seq_var": "'AESEQ'", "lin_seq": "a.aeseq",
+        "lin_start_dtc": "a.aestdtc", "lin_end_dtc": "a.aeendtc"
+    }) }}
+    from {{ ref('int_ae') }} as a
+    where a.target_table = 'measurement'
+),
+
 unioned as (
     select * from lb
     union all select * from vs
     union all select * from qs
+    union all select * from ae
 ),
 
 numbered as (

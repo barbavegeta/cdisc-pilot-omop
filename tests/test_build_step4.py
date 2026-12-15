@@ -10,7 +10,7 @@ from cdisc_omop.build_report import Explanation, explain_failures
 from cdisc_omop.dbt_artifacts import cdm_fields_macro, fixed_concepts_seed, pg_type
 from cdisc_omop.load_sdtm import prepare
 from cdisc_omop.spec import load_cdm_fields, load_spec
-from cdisc_omop.vocab import extract, present, release
+from cdisc_omop.vocab import KEYS, TABLES, bundles, check_same_release, extract, extract_all, present, release
 from cdisc_omop.vocab_stub import stub_rows
 
 REPO = Path(__file__).resolve().parents[1]
@@ -67,7 +67,7 @@ def _athena_zip(path: Path) -> None:
         "VOCABULARY.csv": "vocabulary_id\tvocabulary_name\tvocabulary_reference\tvocabulary_version\tvocabulary_concept_id\n"
                           "None\tOMOP\t\tv5.0 01-JAN-26\t0\n",
     }
-    for name in ["DOMAIN", "CONCEPT_CLASS", "RELATIONSHIP", "CONCEPT_RELATIONSHIP", "CONCEPT_ANCESTOR", "CONCEPT_SYNONYM"]:
+    for name in ["CONCEPT_METADATA", "DOMAIN", "CONCEPT_CLASS", "RELATIONSHIP", "CONCEPT_RELATIONSHIP", "CONCEPT_ANCESTOR", "CONCEPT_SYNONYM"]:
         tables[f"{name}.csv"] = "a\n"
     with zipfile.ZipFile(path, "w") as zf:
         for name, body in tables.items():
@@ -78,11 +78,31 @@ def test_extract_and_release(tmp_path):
     z = tmp_path / "athena.zip"
     _athena_zip(z)
     d = extract(z, tmp_path / "vocab")
-    assert (d / "CONCEPT.CSV").exists() or (d / "CONCEPT.csv").exists()
-    for f in d.iterdir():
-        f.rename(d / (f.stem.upper() + ".csv"))
+    assert (d / "CONCEPT.csv").exists()  # the name present() and load() look for; Linux is case-sensitive
+    assert not (d / "CONCEPT_METADATA.csv").exists()  # not a CDM table
     assert "drug_strength" not in present(d)  # optional
     assert release(d) == "v5.0 01-JAN-26"
+
+
+def test_several_bundles(tmp_path):
+    for name in ("a.zip", "b.zip"):
+        _athena_zip(tmp_path / name)
+    dirs = extract_all([tmp_path / "a.zip", tmp_path / "b.zip"], tmp_path / "vocab")
+    with (dirs[1] / "CONCEPT.csv").open("a") as fh:
+        fh.write("2\ty\n")
+    assert bundles(tmp_path / "vocab") == [dirs[1], dirs[0]]  # the largest first
+    assert check_same_release(dirs) == "v5.0 01-JAN-26"
+    voc = dirs[0] / "VOCABULARY.csv"
+    voc.write_text(voc.read_text().replace("JAN", "FEB"))
+    with pytest.raises(ValueError, match="different releases"):
+        check_same_release(dirs)
+    assert len(extract_all([tmp_path / "a.zip"], tmp_path / "vocab")) == 1
+    assert len(bundles(tmp_path / "vocab")) == 1  # an earlier bundle2 does not linger
+
+
+def test_merge_keys_are_columns():
+    assert set(KEYS) == set(TABLES)
+    assert all(k in TABLES[t] for t, keys in KEYS.items() for k in keys)
 
 
 def test_present_reports_missing(tmp_path):

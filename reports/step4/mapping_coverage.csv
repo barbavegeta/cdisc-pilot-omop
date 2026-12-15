@@ -1,17 +1,20 @@
 omop_table,sdtm_source,concept_field,records,records_with_value,mapped,pct_mapped
-condition_occurrence,AE,condition_concept_id,1191,1191,0,0.0
-death,DM,cause_concept_id,3,3,0,0.0
-drug_exposure,CM,drug_concept_id,7489,7489,0,0.0
+condition_occurrence,AE,condition_concept_id,899,899,897,99.8
+death,DM,cause_concept_id,3,3,3,100.0
+drug_exposure,CM,drug_concept_id,7489,7489,7391,98.7
 drug_exposure,EX,drug_concept_id,591,591,591,100.0
 drug_exposure,CM,route_concept_id,7489,7485,7485,100.0
 drug_exposure,EX,route_concept_id,591,591,591,100.0
 episode,SE,episode_object_concept_id,356,356,356,100.0
-measurement,LB,measurement_concept_id,59580,59580,0,0.0
+measurement,AE,measurement_concept_id,7,7,7,100.0
+measurement,LB,measurement_concept_id,59580,59580,59580,100.0
 measurement,QS,measurement_concept_id,121749,121749,818,0.7
 measurement,VS,measurement_concept_id,29635,29635,29635,100.0
-measurement,LB,unit_concept_id,59580,54917,0,0.0
+measurement,AE,unit_concept_id,7,0,0,
+measurement,LB,unit_concept_id,59580,54917,54917,100.0
 measurement,QS,unit_concept_id,121749,810,810,100.0
 measurement,VS,unit_concept_id,29635,29635,29635,100.0
+observation,AE,observation_concept_id,276,276,276,100.0
 observation,AE AEOUT,observation_concept_id,1191,1191,0,0.0
 observation,AE AEREL,observation_concept_id,1187,1187,0,0.0
 observation,AE AESCAN,observation_concept_id,4,4,0,0.0
@@ -29,6 +32,7 @@ observation,MH MHSEV,observation_concept_id,858,858,858,100.0
 observation,MH MHSTDTC,observation_concept_id,959,959,959,100.0
 observation,SC,observation_concept_id,254,254,254,100.0
 observation,SUPPDS ENTCRIT,observation_concept_id,3,3,3,100.0
+observation,AE,value_as_concept_id,276,0,0,
 observation,AE AEOUT,value_as_concept_id,1191,1191,1191,100.0
 observation,AE AEREL,value_as_concept_id,1187,0,0,
 observation,AE AESCAN,value_as_concept_id,4,4,4,100.0
@@ -41,7 +45,7 @@ observation,DM ACTARMCD,value_as_concept_id,254,0,0,
 observation,DM ARMCD,value_as_concept_id,254,0,0,
 observation,DM STUDYID,value_as_concept_id,306,0,0,
 observation,DS,value_as_concept_id,306,0,0,
-observation,MH,value_as_concept_id,1818,1818,0,0.0
+observation,MH,value_as_concept_id,1818,1818,1818,100.0
 observation,MH MHSEV,value_as_concept_id,858,858,858,100.0
 observation,MH MHSTDTC,value_as_concept_id,959,0,0,
 observation,SC,value_as_concept_id,254,0,0,
@@ -49,4 +53,5 @@ observation,SUPPDS ENTCRIT,value_as_concept_id,3,0,0,
 person,DM,ethnicity_concept_id,306,306,306,100.0
 person,DM,gender_concept_id,306,306,306,100.0
 person,DM,race_concept_id,306,306,306,100.0
+procedure_occurrence,AE,procedure_concept_id,9,9,9,100.0
 visit_occurrence,SV,visit_concept_id,3559,3559,3559,100.0

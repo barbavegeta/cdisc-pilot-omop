@@ -1,1 +1,305 @@
-term,concept_id,method,note
+term,concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,method,note
+ACCUPRIL,1331235,quinapril,Drug,RxNorm,Ingredient,S,35208,brand or salt,
+ACETAMINOPHEN,1125315,acetaminophen,Drug,RxNorm,Ingredient,S,161,name,
+ACETYLSALICYLIC ACID,1112807,aspirin,Drug,RxNorm,Ingredient,S,1191,review,
+ACUPRIL,1331235,quinapril,Drug,RxNorm,Ingredient,S,35208,review,misspelling of ACCUPRIL
+ADVIL,1177480,ibuprofen,Drug,RxNorm,Ingredient,S,5640,brand or salt,
+AEROBID,1196514,flunisolide,Drug,RxNorm,Ingredient,S,25120,brand or salt,
+ALBUTEROL,1154343,albuterol,Drug,RxNorm,Ingredient,S,435,name,
+ALGELDRATE,985247,aluminum hydroxide,Drug,RxNorm,Ingredient,S,612,brand or salt,
+ALLEGRA,1153428,fexofenadine,Drug,RxNorm,Ingredient,S,87636,brand or salt,
+ALOES,1315376,Aloe vera preparation,Drug,RxNorm,Ingredient,S,318340,review,
+ALOE VERA,1315376,Aloe vera preparation,Drug,RxNorm,Ingredient,S,318340,review,
+ALPHAGAN,915542,brimonidine,Drug,RxNorm,Ingredient,S,134615,brand or salt,
+ALPRAZOLAM,781039,alprazolam,Drug,RxNorm,Ingredient,S,596,name,
+ALTACE,1334456,ramipril,Drug,RxNorm,Ingredient,S,35296,brand or salt,
+AMLODIPINE,1332418,amlodipine,Drug,RxNorm,Ingredient,S,17767,name,
+AMOXICILLIN,1713332,amoxicillin,Drug,RxNorm,Ingredient,S,723,name,
+AMPICILLIN,1717327,ampicillin,Drug,RxNorm,Ingredient,S,733,name,
+ANACIN,40012277,aspirin / caffeine Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,370615,review,combination product: clinical drug form with all its ingredients
+ANTIHISTAMINES FOR SYSTEMIC USE,0,,,,,,,review: no concept fits,no ingredient named
+ANTI-OXIDANT,0,,,,,,,review: no concept fits,no ingredient named
+ARMOUR THYROID,1501309,thyroid (USP),Drug,RxNorm,Ingredient,S,10572,brand or salt,
+ASA,1112807,aspirin,Drug,RxNorm,Ingredient,S,1191,review,
+ASCRIPTIN,1112807,aspirin,Drug,RxNorm,Ingredient,S,1191,brand or salt,
+ASPIRIN (E.C.),1112807,aspirin,Drug,RxNorm,Ingredient,S,1191,review,
+ATIVAN,791967,lorazepam,Drug,RxNorm,Ingredient,S,6470,brand or salt,
+AUGMENTIN,40105046,amoxicillin / clavulanate Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,562250,review,combination product: clinical drug form with all its ingredients
+BACTRIM,40081388,sulfamethoxazole / trimethoprim Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,374234,review,combination product: clinical drug form with all its ingredients
+B COMPLEX,19010970,vitamin B complex,Drug,RxNorm,Ingredient,S,11251,review,
+BECONASE,1115572,beclomethasone,Drug,RxNorm,Ingredient,S,1347,brand or salt,
+BENADRYL,1129625,diphenhydramine,Drug,RxNorm,Ingredient,S,3498,brand or salt,
+BENZALKONIUM CHLORIDE,916460,benzalkonium,Drug,RxNorm,Ingredient,S,1378,brand or salt,
+BENZONATATE,1136601,benzonatate,Drug,RxNorm,Ingredient,S,18993,name,
+BETACAROTENE,19037223,beta carotene,Drug,RxNorm,Ingredient,S,19143,review,
+BETAGAN,932815,levobunolol,Drug,RxNorm,Ingredient,S,1813,brand or salt,
+BIAXIN,1750500,clarithromycin,Drug,RxNorm,Ingredient,S,21212,brand or salt,
+BROMATANE DX,40017248,brompheniramine / dextromethorphan / pseudoephedrine Oral Solution,Drug,RxNorm,Clinical Drug Form,S,375372,review,combination product: clinical drug form with all its ingredients
+BUDESONIDE,939259,budesonide,Drug,RxNorm,Ingredient,S,19831,name,
+BUFFERIN,1112807,aspirin,Drug,RxNorm,Ingredient,S,1191,brand or salt,
+CALAMINE,902616,calamine,Drug,RxNorm,Ingredient,S,106212,name,
+CALAMINE LOTION,902616,calamine,Drug,RxNorm,Ingredient,S,106212,review,
+CALCIUM,19018544,calcium,Drug,RxNorm,Ingredient,S,1895,name,
+CALCIUM CARBONATE,19035704,calcium carbonate,Drug,RxNorm,Ingredient,S,1897,name,
+CALCIUM MAGNESIUM,44107709,Calcium / Magnesium Oral Tablet,Drug,RxNorm Extension,Clinical Drug Form,S,OMOP1102340,review,combination product: clinical drug form with all its ingredients
+CAPOTEN,1340128,captopril,Drug,RxNorm,Ingredient,S,1998,brand or salt,
+CEFACLOR,1768849,cefaclor,Drug,RxNorm,Ingredient,S,2176,name,
+CEFTIN,1778162,cefuroxime,Drug,RxNorm,Ingredient,S,2194,brand or salt,
+CENTRAL-VITE,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,multi-ingredient brand
+CENTRUM,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,multi-ingredient brand
+CENTRUM SILVER,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,multi-ingredient brand
+CEPHALEXIN,1786621,cephalexin,Drug,RxNorm,Ingredient,S,2231,name,
+CEPHALOSPORIN C,36851225,CEPHALOSPORIN C,Drug,RxNorm Extension,Ingredient,S,OMOP5168842,name,
+"CHARCOAL, ACTIVATED",1701928,activated charcoal,Drug,RxNorm,Ingredient,S,272,review,
+CHLORAL HYDRATE,742594,trichloroacetaldehyde,Drug,RxNorm,Ingredient,S,38574,review,
+CHLORPHENIRAMINE MALEATE,1192710,chlorpheniramine,Drug,RxNorm,Ingredient,S,2400,brand or salt,
+CIMETIDINE,997276,cimetidine,Drug,RxNorm,Ingredient,S,2541,name,
+CIPRO,1797513,ciprofloxacin,Drug,RxNorm,Ingredient,S,2551,brand or salt,
+CLARITIN,1107830,loratadine,Drug,RxNorm,Ingredient,S,28889,brand or salt,
+CLOBETASOL PROPIONATE,998415,clobetasol,Drug,RxNorm,Ingredient,S,2590,brand or salt,
+COD-LIVER OIL,19101604,cod liver oil,Drug,RxNorm,Ingredient,S,2669,review,
+COLESTID,1501617,colestipol,Drug,RxNorm,Ingredient,S,2685,brand or salt,
+CORICIDIN D,40003632,acetaminophen / chlorpheniramine / phenylpropanolamine Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,374764,review,combination product: clinical drug form with all its ingredients
+"CORTICOSTEROIDS, DERMATOLOGICAL PREPARATIONS",0,,,,,,,review: no concept fits,no ingredient named
+CORTISONE,1507705,cortisone,Drug,RxNorm,Ingredient,S,2878,name,
+DALMANE,756349,flurazepam,Drug,RxNorm,Ingredient,S,4501,brand or salt,
+DAYPRO,1118045,oxaprozin,Drug,RxNorm,Ingredient,S,32613,brand or salt,
+DEBROX,958999,carbamide peroxide,Drug,RxNorm,Ingredient,S,47686,brand or salt,
+DEMEROL,1102527,meperidine,Drug,RxNorm,Ingredient,S,6754,brand or salt,
+DESONIDE,917205,desonide,Drug,RxNorm,Ingredient,S,3254,name,
+DHEA,1312007,prasterone,Drug,RxNorm,Ingredient,S,3143,review,
+DIABETA,1559684,glyburide,Drug,RxNorm,Ingredient,S,4815,brand or salt,
+DIABINESE,1594973,chlorpropamide,Drug,RxNorm,Ingredient,S,2404,brand or salt,
+DIGOXIN,1326303,digoxin,Drug,RxNorm,Ingredient,S,3407,name,
+DILTIAZEM,1328165,diltiazem,Drug,RxNorm,Ingredient,S,3443,name,
+DILTIAZEM HYDROCHLORIDE,1328165,diltiazem,Drug,RxNorm,Ingredient,S,3443,brand or salt,
+DIPHENHYDRAMINE HYDROCHLORIDE,1129625,diphenhydramine,Drug,RxNorm,Ingredient,S,3498,brand or salt,
+DIPROLENE CREAM,920458,betamethasone,Drug,RxNorm,Ingredient,S,1514,review,
+DIPYRIDAMOLE,1331270,dipyridamole,Drug,RxNorm,Ingredient,S,3521,name,
+DOCUSATE,941258,docusate,Drug,RxNorm,Ingredient,S,82003,name,
+DOCUSATE SODIUM,941258,docusate,Drug,RxNorm,Ingredient,S,82003,brand or salt,
+DONEPEZIL HYDROCHLORIDE,715997,donepezil,Drug,RxNorm,Ingredient,S,135447,brand or salt,
+DOXAZOSIN MESILATE,1363053,doxazosin,Drug,RxNorm,Ingredient,S,49276,review,
+DOXYCYCLINE,1738521,doxycycline,Drug,RxNorm,Ingredient,S,3640,name,
+DROPERIDOL,739323,droperidol,Drug,RxNorm,Ingredient,S,3648,name,
+DYAZIDE,40044857,hydrochlorothiazide / triamterene Oral Capsule,Drug,RxNorm,Clinical Drug Form,S,370640,review,combination product: clinical drug form with all its ingredients
+ECOTRIN,1112807,aspirin,Drug,RxNorm,Ingredient,S,1191,brand or salt,
+ERYTHROMYCIN,1746940,erythromycin,Drug,RxNorm,Ingredient,S,4053,name,
+ESTRACE,1548195,estradiol,Drug,RxNorm,Ingredient,S,4083,brand or salt,
+ESTRADIOL,1548195,estradiol,Drug,RxNorm,Ingredient,S,4083,name,
+ESTROGEN NOS,19049228,estrogens,Drug,RxNorm,Ingredient,S,4100,review,unspecified estrogen
+ESTROGENS CONJUGATED,1549080,"estrogens, conjugated (USP)",Drug,RxNorm,Ingredient,S,4099,review,
+EUCERIN CREME,0,,,,,,,review: no concept fits,"cosmetic emollient, no active ingredient"
+EXCEDRIN,40003492,acetaminophen / aspirin / caffeine Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,238142,review,combination product: clinical drug form with all its ingredients
+EX-LAX,924309,phenolphthalein,Drug,RxNorm,Ingredient,S,155122,brand or salt,
+FELDENE,1146810,piroxicam,Drug,RxNorm,Ingredient,S,8356,brand or salt,
+FELODIPINE,1353776,felodipine,Drug,RxNorm,Ingredient,S,4316,name,
+FEOSOL,1396131,ferrous sulfate,Drug,RxNorm,Ingredient,S,24947,brand or salt,
+FERROUS GLUCONATE,1396012,ferrous gluconate,Drug,RxNorm,Ingredient,S,24942,name,
+FERROUS SULFATE,1396131,ferrous sulfate,Drug,RxNorm,Ingredient,S,24947,name,
+"FIBRE, DIETARY",0,,,,,,,review: no concept fits,no ingredient named
+FLUOCINOLONE ACETONIDE,996541,fluocinolone,Drug,RxNorm,Ingredient,S,25126,brand or salt,
+FLUOROPLEX,955632,fluorouracil,Drug,RxNorm,Ingredient,S,4492,brand or salt,
+FLUVASTATIN,1549686,fluvastatin,Drug,RxNorm,Ingredient,S,41127,name,
+FOLIC ACID,19111620,folic acid,Drug,RxNorm,Ingredient,S,4511,name,
+FOSAMAX,1557272,alendronate,Drug,RxNorm,Ingredient,S,46041,brand or salt,
+FUROSEMIDE,956874,furosemide,Drug,RxNorm,Ingredient,S,4603,name,
+GARAMYCIN OPHTHALMIC,45892419,gentamicin,Drug,RxNorm,Ingredient,S,1596450,review,
+GARLIC,1401437,garlic preparation,Drug,RxNorm,Ingredient,S,265647,review,
+GELATIN,19058092,gelatin,Drug,RxNorm,Ingredient,S,4716,name,
+GENERAL ANESTHESIA,0,,,,,,,review: no concept fits,no ingredient named
+GINKGO BILOBA,1391889,Ginkgo biloba extract,Drug,RxNorm,Ingredient,S,236809,review,
+GINSENG,19017671,ginseng preparation,Drug,RxNorm,Ingredient,S,325526,review,
+GLUCOTROL,1560171,glipizide,Drug,RxNorm,Ingredient,S,4821,brand or salt,
+GLYBURIDE,1559684,glyburide,Drug,RxNorm,Ingredient,S,4815,name,
+GUAIFENESIN,1163944,guaifenesin,Drug,RxNorm,Ingredient,S,5032,name,
+GUAIFENEX,40043961,guaifenesin / phenylephrine / phenylpropanolamine Oral Solution,Drug,RxNorm,Clinical Drug Form,S,374713,review,several Guaifenex products exist; composition assumed
+GUIATUSS,1163944,guaifenesin,Drug,RxNorm,Ingredient,S,5032,brand or salt,
+HALOPERIDOL,766529,haloperidol,Drug,RxNorm,Ingredient,S,5093,name,
+HALOTUSSIN-DM,40035820,dextromethorphan / guaifenesin Oral Solution,Drug,RxNorm,Clinical Drug Form,S,371766,review,combination product: clinical drug form with all its ingredients
+HERBAL PREPARATION,0,,,,,,,review: no concept fits,no ingredient named
+HISMANAL,1150770,astemizole,Drug,RxNorm,Ingredient,S,42328,brand or salt,
+HOMEOPATIC PREPARATION,0,,,,,,,review: no concept fits,no ingredient named
+HUMULIN N,46221581,insulin isophane,Drug,RxNorm,Ingredient,S,1605101,brand or salt,
+HYDROCHLOROTHIAZIDE,974166,hydrochlorothiazide,Drug,RxNorm,Ingredient,S,5487,name,
+HYDROCHLOROTHIAZIDE WITH TRIAMTERENE,40045116,hydrochlorothiazide / triamterene Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,374192,review,combination product: clinical drug form with all its ingredients
+HYDROCODONE,1174888,hydrocodone,Drug,RxNorm,Ingredient,S,5489,name,
+HYDROCODONE W/APAP,40002706,acetaminophen / hydrocodone Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,370641,review,combination product: clinical drug form with all its ingredients
+HYDROCORTISONE,975125,hydrocortisone,Drug,RxNorm,Ingredient,S,5492,name,
+"HYDROCORTISONE, TOPICAL",975125,hydrocortisone,Drug,RxNorm,Ingredient,S,5492,review,
+HYDROCORTISONE VALERATE,975125,hydrocortisone,Drug,RxNorm,Ingredient,S,5492,brand or salt,
+HYGROTON,1395058,chlorthalidone,Drug,RxNorm,Ingredient,S,2409,brand or salt,
+HYTRIN,1341238,terazosin,Drug,RxNorm,Ingredient,S,37798,brand or salt,
+IBUPROFEN,1177480,ibuprofen,Drug,RxNorm,Ingredient,S,5640,name,
+ICY HOT,901656,menthol,Drug,RxNorm,Ingredient,S,6750,brand or salt,
+IMODIUM A-D,991876,loperamide,Drug,RxNorm,Ingredient,S,6468,review,
+INDOCIN,1178663,indomethacin,Drug,RxNorm,Ingredient,S,5781,brand or salt,
+INFLUENZA VIRUS VACCINE,0,,,,,,,review: no concept fits,no unspecified influenza vaccine in RxNorm; CVX is not loaded
+IPRATROPIUM BROMIDE,1112921,ipratropium,Drug,RxNorm,Ingredient,S,7213,brand or salt,
+IRON,1360067,iron,Drug,RxNorm,Ingredient,S,90176,name,
+KAOPECTATE,933794,attapulgite,Drug,RxNorm,Ingredient,S,18516,brand or salt,
+K-DUR,19049105,potassium chloride,Drug,RxNorm,Ingredient,S,8591,brand or salt,
+KEFLEX,1786621,cephalexin,Drug,RxNorm,Ingredient,S,2231,brand or salt,
+KENALOG,903963,triamcinolone,Drug,RxNorm,Ingredient,S,10759,brand or salt,
+LAC-HYDRIN,19011035,lactate,Drug,RxNorm,Ingredient,S,114202,brand or salt,
+LANACANE,40013161,benzethonium / benzocaine Topical Cream,Drug,RxNorm,Clinical Drug Form,S,377589,review,combination product: clinical drug form with all its ingredients
+LANSOPRAZOLE,929887,lansoprazole,Drug,RxNorm,Ingredient,S,17128,name,
+LEUPRORELIN ACETATE,1351541,leuprolide,Drug,RxNorm,Ingredient,S,42375,review,
+LEVOBUNOLOL,932815,levobunolol,Drug,RxNorm,Ingredient,S,1813,name,
+LEVOTHROID,1501700,levothyroxine,Drug,RxNorm,Ingredient,S,10582,brand or salt,
+LEVOXINE,1501700,levothyroxine,Drug,RxNorm,Ingredient,S,10582,review,
+LEVOXYL,1501700,levothyroxine,Drug,RxNorm,Ingredient,S,10582,brand or salt,
+LIDEX,955252,fluocinonide,Drug,RxNorm,Ingredient,S,4462,brand or salt,
+LIPITOR,1545958,atorvastatin,Drug,RxNorm,Ingredient,S,83367,brand or salt,
+LISINOPRIL,1308216,lisinopril,Drug,RxNorm,Ingredient,S,29046,name,
+LODINE,1195492,etodolac,Drug,RxNorm,Ingredient,S,24605,brand or salt,
+LOMOTIL,40010968,atropine / diphenoxylate Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,371910,review,combination product: clinical drug form with all its ingredients
+LOPERAMIDE HYDROCHLORIDE,991876,loperamide,Drug,RxNorm,Ingredient,S,6468,brand or salt,
+LOPID,1558242,gemfibrozil,Drug,RxNorm,Ingredient,S,4719,brand or salt,
+LOPRESSOR,1307046,metoprolol,Drug,RxNorm,Ingredient,S,6918,brand or salt,
+LORAZEPAM,791967,lorazepam,Drug,RxNorm,Ingredient,S,6470,name,
+LOSARTAN POTASSIUM,1367500,losartan,Drug,RxNorm,Ingredient,S,52175,brand or salt,
+LOTENSIN,1335471,benazepril,Drug,RxNorm,Ingredient,S,18867,brand or salt,
+MAGNESIUM OXIDE,993631,magnesium oxide,Drug,RxNorm,Ingredient,S,6582,name,
+MAVIK,1342439,trandolapril,Drug,RxNorm,Ingredient,S,38454,brand or salt,
+MAXZIDE,40045116,hydrochlorothiazide / triamterene Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,374192,review,combination product: clinical drug form with all its ingredients
+MECLIZINE,994341,meclizine,Drug,RxNorm,Ingredient,S,6676,name,
+MEDROL DOSEPAK,1506270,methylprednisolone,Drug,RxNorm,Ingredient,S,6902,review,
+MEDROXYPROGESTERONE,1500211,medroxyprogesterone,Drug,RxNorm,Ingredient,S,6691,name,
+MELATONIN,1301152,melatonin,Drug,RxNorm,Ingredient,S,6711,name,
+METAMUCIL,957797,psyllium,Drug,RxNorm,Ingredient,S,8928,brand or salt,
+METFORMIN HYDROCHLORIDE,1503297,metformin,Drug,RxNorm,Ingredient,S,6809,brand or salt,
+METROGEL,1707164,metronidazole,Drug,RxNorm,Ingredient,S,6922,brand or salt,
+METRONIDAZOLE,1707164,metronidazole,Drug,RxNorm,Ingredient,S,6922,name,
+MEVACOR,1592085,lovastatin,Drug,RxNorm,Ingredient,S,6472,brand or salt,
+MILK OF MAGNESIA,992956,magnesium hydroxide,Drug,RxNorm,Ingredient,S,6581,review,
+MINERALS NOS,0,,,,,,,review: no concept fits,no ingredient named
+MONOPRIL,1363749,fosinopril,Drug,RxNorm,Ingredient,S,50166,brand or salt,
+MOTRIN,1177480,ibuprofen,Drug,RxNorm,Ingredient,S,5640,brand or salt,
+MULTIVIT,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,
+MULTIVITAMIN,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,
+MULTIVITAMINS,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,
+MULTIVIT B,19010970,vitamin B complex,Drug,RxNorm,Ingredient,S,11251,review,
+MYLANTA,40007739,aluminum hydroxide / magnesium hydroxide / simethicone Oral Suspension,Drug,RxNorm,Clinical Drug Form,S,374710,review,combination product: clinical drug form with all its ingredients
+NAPROSYN,1115008,naproxen,Drug,RxNorm,Ingredient,S,7258,brand or salt,
+NAPROXEN,1115008,naproxen,Drug,RxNorm,Ingredient,S,7258,name,
+NAPROXEN SODIUM,1115008,naproxen,Drug,RxNorm,Ingredient,S,7258,brand or salt,
+NASACORT,903963,triamcinolone,Drug,RxNorm,Ingredient,S,10759,brand or salt,
+NASAL SPRAY,0,,,,,,,review: no concept fits,no ingredient named
+NEOSPORIN /USA/,40013973,bacitracin / neomycin / polymyxin B Topical Ointment,Drug,RxNorm,Clinical Drug Form,S,376031,review,combination product: clinical drug form with all its ingredients
+NEO-SYNEPHRINE,1135766,phenylephrine,Drug,RxNorm,Ingredient,S,8163,brand or salt,
+NEPTAZANE,904250,methazolamide,Drug,RxNorm,Ingredient,S,6826,brand or salt,
+NIACIN,1517824,niacin,Drug,RxNorm,Ingredient,S,7393,name,
+NIFEDIPINE,1318853,nifedipine,Drug,RxNorm,Ingredient,S,7417,name,
+NITRODISC,1361711,nitroglycerin,Drug,RxNorm,Ingredient,S,4917,brand or salt,
+NITROGLYCERIN,1361711,nitroglycerin,Drug,RxNorm,Ingredient,S,4917,name,
+NITRO PATCH,1361711,nitroglycerin,Drug,RxNorm,Ingredient,S,4917,review,
+NIZATIDINE,950696,nizatidine,Drug,RxNorm,Ingredient,S,42319,name,
+OCUPRESS,950370,carteolol,Drug,RxNorm,Ingredient,S,2116,brand or salt,
+OCUVITE,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,multi-ingredient brand
+OLANZAPINE,785788,olanzapine,Drug,RxNorm,Ingredient,S,61381,name,
+ORUDIS KT,1185922,ketoprofen,Drug,RxNorm,Ingredient,S,6142,brand or salt,
+OS-CAL,19035704,calcium carbonate,Drug,RxNorm,Ingredient,S,1897,review,the plain product
+PAPAYA,926770,papain,Drug,RxNorm,Ingredient,S,7892,review,active enzyme of papaya tablets
+PAROXETINE HYDROCHLORIDE,722031,paroxetine,Drug,RxNorm,Ingredient,S,32937,brand or salt,
+PEPCID,953076,famotidine,Drug,RxNorm,Ingredient,S,4278,brand or salt,
+PEPCID AC,953076,famotidine,Drug,RxNorm,Ingredient,S,4278,review,
+PEPTO-BISMOL,937791,bismuth subsalicylate,Drug,RxNorm,Ingredient,S,19478,brand or salt,
+PERDIEM,957797,psyllium,Drug,RxNorm,Ingredient,S,8928,review,one Perdiem product also contains senna
+PERI-COLACE,40022808,casanthranol / docusate Oral Capsule,Drug,RxNorm,Clinical Drug Form,S,371299,review,combination product: clinical drug form with all its ingredients
+PERSANTINE,1331270,dipyridamole,Drug,RxNorm,Ingredient,S,3521,brand or salt,
+PERTUSSIN SYRUP,0,,,,,,,review: no concept fits,composition not established
+PHENAZOPYRIDINE,933724,phenazopyridine,Drug,RxNorm,Ingredient,S,8120,name,
+PHENERGAN,1153013,promethazine,Drug,RxNorm,Ingredient,S,8745,brand or salt,
+PILOCARPINE HYDROCHLORIDE,945286,pilocarpine,Drug,RxNorm,Ingredient,S,8328,brand or salt,
+PILOSTAT,945286,pilocarpine,Drug,RxNorm,Ingredient,S,8328,brand or salt,
+PNEUMOVAX,36879032,Pneumococcal Purified Capsular Polysaccharides,Drug,RxNorm Extension,Ingredient,S,OMOP988562,brand or salt,
+POLYSPORIN,40013990,bacitracin / polymyxin B Topical Ointment,Drug,RxNorm,Clinical Drug Form,S,374631,review,combination product: clinical drug form with all its ingredients
+POLYSPORIN OINTMENT,40013990,bacitracin / polymyxin B Topical Ointment,Drug,RxNorm,Clinical Drug Form,S,374631,review,combination product: clinical drug form with all its ingredients
+POTASSIUM,19049024,potassium,Drug,RxNorm,Ingredient,S,8588,name,
+POTASSIUM CHLORIDE,19049105,potassium chloride,Drug,RxNorm,Ingredient,S,8591,name,
+PRAVACHOL,1551860,pravastatin,Drug,RxNorm,Ingredient,S,42463,brand or salt,
+PRAVASTATIN,1551860,pravastatin,Drug,RxNorm,Ingredient,S,42463,name,
+PREDNISONE,1551099,prednisone,Drug,RxNorm,Ingredient,S,8640,name,
+PREMARIN VAGINAL CREAM,1549080,"estrogens, conjugated (USP)",Drug,RxNorm,Ingredient,S,4099,review,
+PREMPHASE,40037958,"estrogens, conjugated (USP) / medroxyprogesterone Oral Tablet",Drug,RxNorm,Clinical Drug Form,S,378788,review,combination product: clinical drug form with all its ingredients; phased product
+PREMPRO,40037958,"estrogens, conjugated (USP) / medroxyprogesterone Oral Tablet",Drug,RxNorm,Clinical Drug Form,S,378788,review,combination product: clinical drug form with all its ingredients
+PRENATAL,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,
+PREPARATION H,40073017,phenylephrine / shark liver oil Rectal Ointment,Drug,RxNorm,Clinical Drug Form,S,376333,review,combination product: clinical drug form with all its ingredients
+PRILOSEC,923645,omeprazole,Drug,RxNorm,Ingredient,S,7646,brand or salt,
+PRINIVIL,1308216,lisinopril,Drug,RxNorm,Ingredient,S,29046,brand or salt,
+PROCARDIA,1318853,nifedipine,Drug,RxNorm,Ingredient,S,7417,brand or salt,
+PROMETHAZINE HCL W/CODEINE,40029854,codeine / promethazine Oral Solution,Drug,RxNorm,Clinical Drug Form,S,375719,review,combination product: clinical drug form with all its ingredients
+PROPINE,990009,dipivefrin,Drug,RxNorm,Ingredient,S,23410,brand or salt,
+PROPULSID,932196,cisapride,Drug,RxNorm,Ingredient,S,35255,brand or salt,
+PROVERA,1500211,medroxyprogesterone,Drug,RxNorm,Ingredient,S,6691,brand or salt,
+PSEUDO-CHLOR,40023566,chlorpheniramine / pseudoephedrine Oral Capsule,Drug,RxNorm,Clinical Drug Form,S,371432,review,combination product: clinical drug form with all its ingredients
+PSEUDOEPHEDRINE HYDROCHLORIDE,1154332,pseudoephedrine,Drug,RxNorm,Ingredient,S,8896,brand or salt,
+PSORCON,960988,diflorasone,Drug,RxNorm,Ingredient,S,91311,brand or salt,
+PSYLLIUM HYDROPHILIC MUCILLOID,957797,psyllium,Drug,RxNorm,Ingredient,S,8928,review,
+QUERCETIN,19060393,quercetin,Drug,RxNorm,Ingredient,S,9060,name,
+QUESTRAN,19095309,cholestyramine resin,Drug,RxNorm,Ingredient,S,2447,brand or salt,
+QUINAMM,1760616,quinine,Drug,RxNorm,Ingredient,S,9071,review,
+QUINAPRIL,1331235,quinapril,Drug,RxNorm,Ingredient,S,35208,name,
+QUININE SULFATE,1760616,quinine,Drug,RxNorm,Ingredient,S,9071,brand or salt,
+RELAFEN,1113648,nabumetone,Drug,RxNorm,Ingredient,S,31448,brand or salt,
+RIOPAN,908360,magaldrate,Drug,RxNorm,Ingredient,S,29151,brand or salt,
+ROBITUSSIN,1163944,guaifenesin,Drug,RxNorm,Ingredient,S,5032,review,
+ROBITUSSIN A-C,40029531,codeine / guaifenesin Oral Solution,Drug,RxNorm,Clinical Drug Form,S,371616,review,combination product: clinical drug form with all its ingredients
+ROBITUSSIN-DM,40035820,dextromethorphan / guaifenesin Oral Solution,Drug,RxNorm,Clinical Drug Form,S,371766,review,combination product: clinical drug form with all its ingredients
+ROCEPHIN,1777806,ceftriaxone,Drug,RxNorm,Ingredient,S,2193,brand or salt,
+SALBUTAMOL SULFATE,1154343,albuterol,Drug,RxNorm,Ingredient,S,435,review,
+SELDANE,1150836,terfenadine,Drug,RxNorm,Ingredient,S,42330,brand or salt,
+SENOKOT,938268,"sennosides, USP",Drug,RxNorm,Ingredient,S,36387,brand or salt,
+SIMETICONE,966991,simethicone,Drug,RxNorm,Ingredient,S,9796,review,
+SINEMET,40021509,carbidopa / levodopa Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,371267,review,combination product: clinical drug form with all its ingredients
+STRESSTABS,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,multi-ingredient brand
+SUDAFED,1154332,pseudoephedrine,Drug,RxNorm,Ingredient,S,8896,brand or salt,
+SULFACETAMIDE,1036252,sulfacetamide,Drug,RxNorm,Ingredient,S,10169,name,
+SULFAMETHOXAZOLE,1836430,sulfamethoxazole,Drug,RxNorm,Ingredient,S,10180,name,
+SULINDAC,1236607,sulindac,Drug,RxNorm,Ingredient,S,10237,name,
+SUMATRIPTAN,1140643,sumatriptan,Drug,RxNorm,Ingredient,S,37418,name,
+SURFAK,941258,docusate,Drug,RxNorm,Ingredient,S,82003,brand or salt,
+SYNTHROID,1501700,levothyroxine,Drug,RxNorm,Ingredient,S,10582,brand or salt,
+TEARS NATURALE,40029003,dextran 70 / hypromellose Ophthalmic Solution,Drug,RxNorm,Clinical Drug Form,S,375800,review,combination product: clinical drug form with all its ingredients
+TERAZOL,941472,terconazole,Drug,RxNorm,Ingredient,S,37806,review,"replaces RxNorm's brand link to terazosin: vaginal route, so terconazole"
+THERAGRAN-M,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,multi-ingredient brand
+TICLID,1302398,ticlopidine,Drug,RxNorm,Ingredient,S,10594,brand or salt,
+TIMOLOL MALEATE,902427,timolol,Drug,RxNorm,Ingredient,S,10600,brand or salt,
+TIMOPTIC,902427,timolol,Drug,RxNorm,Ingredient,S,10600,brand or salt,
+TOPICORT,917336,desoximetasone,Drug,RxNorm,Ingredient,S,3255,brand or salt,
+TORADOL,1136980,ketorolac,Drug,RxNorm,Ingredient,S,35827,brand or salt,
+TRIAMCINOLONE,903963,triamcinolone,Drug,RxNorm,Ingredient,S,10759,name,
+TRILISATE,40133422,choline / magnesium salicylate Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,631980,review,combination product: clinical drug form with all its ingredients
+TRIMOX,1713332,amoxicillin,Drug,RxNorm,Ingredient,S,723,brand or salt,
+TRUSOPT,981709,dorzolamide,Drug,RxNorm,Ingredient,S,60207,brand or salt,
+TUMS,19035704,calcium carbonate,Drug,RxNorm,Ingredient,S,1897,brand or salt,
+TYLENOL,1125315,acetaminophen,Drug,RxNorm,Ingredient,S,161,brand or salt,
+TYLENOL EXTRA STRENGTH,1125315,acetaminophen,Drug,RxNorm,Ingredient,S,161,review,
+TYLENOL SINUS,40002802,acetaminophen / pseudoephedrine Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,373677,review,combination product: clinical drug form with all its ingredients
+TYLENOL W/CODEINE NO. 3,40003695,acetaminophen / codeine Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,370754,review,combination product: clinical drug form with all its ingredients
+TYLENOL W/CODEINE NO. 4,40003695,acetaminophen / codeine Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,370754,review,combination product: clinical drug form with all its ingredients
+ULTRAM,1103314,tramadol,Drug,RxNorm,Ingredient,S,10689,brand or salt,
+VANCENASE,1115572,beclomethasone,Drug,RxNorm,Ingredient,S,1347,brand or salt,
+VASOTEC,1341927,enalapril,Drug,RxNorm,Ingredient,S,3827,brand or salt,
+VICKS FORMULA 44D,40036491,dextromethorphan / pseudoephedrine Oral Solution,Drug,RxNorm,Clinical Drug Form,S,373685,review,combination product: clinical drug form with all its ingredients
+VITAMIN A,19008339,vitamin A,Drug,RxNorm,Ingredient,S,11246,name,
+VITAMIN B,19010970,vitamin B complex,Drug,RxNorm,Ingredient,S,11251,review,unspecified B vitamin
+VITAMIN B12,1308738,vitamin B12,Drug,RxNorm,Ingredient,S,11248,name,
+VITAMIN B6,1353228,vitamin B6,Drug,RxNorm,Ingredient,S,42954,name,
+VITAMIN B COMPLEX,19010970,vitamin B complex,Drug,RxNorm,Ingredient,S,11251,name,
+VITAMIN C,19011773,ascorbic acid,Drug,RxNorm,Ingredient,S,1151,review,
+VITAMIN D,19009405,vitamin D,Drug,RxNorm,Ingredient,S,11253,name,
+VITAMIN E,19009540,vitamin E,Drug,RxNorm,Ingredient,S,11256,name,
+VITAMINS,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,unspecified vitamins
+VITAMINS WITH MINERALS,36878782,Multivitamin preparation,Drug,RxNorm Extension,Ingredient,S,OMOP994671,review,
+WESTCORT,975125,hydrocortisone,Drug,RxNorm,Ingredient,S,5492,brand or salt,
+ZANTAC,961047,ranitidine,Drug,RxNorm,Ingredient,S,9143,brand or salt,
+ZEPHREX,40044999,guaifenesin / pseudoephedrine Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,373691,review,combination product: clinical drug form with all its ingredients
+ZESTORETIC,40044817,hydrochlorothiazide / lisinopril Oral Tablet,Drug,RxNorm,Clinical Drug Form,S,372613,review,combination product: clinical drug form with all its ingredients
+ZESTRIL,1308216,lisinopril,Drug,RxNorm,Ingredient,S,29046,brand or salt,
+ZINC,19010696,zinc,Drug,RxNorm,Ingredient,S,11416,name,
+ZINC OXIDE,911064,zinc oxide,Drug,RxNorm,Ingredient,S,11423,name,
+ZITHROMAX,1734104,azithromycin,Drug,RxNorm,Ingredient,S,18631,brand or salt,
+ZOCOR,1539403,simvastatin,Drug,RxNorm,Ingredient,S,36567,brand or salt,
+ZOLOFT,739138,sertraline,Drug,RxNorm,Ingredient,S,36437,brand or salt,

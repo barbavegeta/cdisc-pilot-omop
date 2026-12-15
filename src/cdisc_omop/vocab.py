@@ -4,13 +4,17 @@ Athena ships tab-delimited files with a .csv extension. Concept names contain li
 (5" gauze), so CSV quoting is disabled by setting the quote character to a byte that never occurs. Dates are
 YYYYMMDD, which PostgreSQL parses as dates directly.
 
-`extract` unpacks an Athena zip into data/vocab/ (gitignored: the content is licensed). The load is skipped
-when the same release with identical file sizes is already loaded. DRUG_STRENGTH is optional.
+`extract` unpacks an Athena zip into data/vocab/ (gitignored: the content is licensed). Several zips can be loaded
+together, for example one with the large vocabularies and one with Gender and Race: the largest is loaded first
+and the others add the rows it does not have. They must be the same Athena release. Relationships between
+vocabularies of different zips are in neither, because Athena exports only those inside one download. The load is
+skipped when the same release with identical file sizes is already loaded. DRUG_STRENGTH is optional.
 """
 
 from __future__ import annotations
 
 import csv
+import shutil
 import zipfile
 from pathlib import Path
 
@@ -51,6 +55,16 @@ TABLES: dict[str, str] = {
 }
 OPTIONAL = {"drug_strength"}
 
+# Columns that identify a row when a second bundle is merged into the first.
+KEYS = {
+    "concept": ["concept_id"], "vocabulary": ["vocabulary_id"], "domain": ["domain_id"],
+    "concept_class": ["concept_class_id"], "relationship": ["relationship_id"],
+    "concept_relationship": ["concept_id_1", "concept_id_2", "relationship_id"],
+    "concept_ancestor": ["ancestor_concept_id", "descendant_concept_id"],
+    "concept_synonym": ["concept_id", "concept_synonym_name", "language_concept_id"],
+    "drug_strength": ["drug_concept_id", "ingredient_concept_id", "valid_start_date", "valid_end_date"],
+}
+
 INDEXES = [
     "ALTER TABLE vocab.concept ADD PRIMARY KEY (concept_id)",
     "CREATE INDEX ON vocab.concept (vocabulary_id, concept_code)",
@@ -66,17 +80,41 @@ CHUNK = 8 << 20
 
 
 def extract(zip_path: Path, dest: Path) -> Path:
-    """Unpack the Athena CSVs from zip_path into dest (flattening any folder inside the zip)."""
+    """Unpack the files of TABLES from an Athena zip into dest as NAME.csv (flattening any folder in the zip)."""
     dest.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path) as zf:
         for info in zf.infolist():
-            name = Path(info.filename).name
-            if info.is_dir() or not name.upper().endswith(".CSV"):
+            name = Path(info.filename)
+            if info.is_dir() or name.suffix.lower() != ".csv" or name.stem.lower() not in TABLES:
                 continue
-            with zf.open(info) as src, (dest / name.upper()).open("wb") as out:
+            with zf.open(info) as src, (dest / f"{name.stem.upper()}.csv").open("wb") as out:
                 while block := src.read(CHUNK):
                     out.write(block)
     return dest
+
+
+def extract_all(zip_paths: list[Path], dest: Path) -> list[Path]:
+    """Unpack each zip into its own folder dest/bundle1, dest/bundle2, ..., replacing earlier ones."""
+    for old in dest.glob("bundle*"):
+        shutil.rmtree(old)
+    return [extract(z, dest / f"bundle{i}") for i, z in enumerate(zip_paths, 1)]
+
+
+def bundles(vocab_dir: Path) -> list[Path]:
+    """The folder itself if it holds the Athena files, else its bundle folders; the largest bundle first."""
+    if (vocab_dir / "CONCEPT.csv").exists():
+        return [vocab_dir]
+    found = [d for d in vocab_dir.glob("bundle*") if (d / "CONCEPT.csv").exists()]
+    if not found:
+        raise FileNotFoundError(f"No Athena files in {vocab_dir}")
+    return sorted(found, key=lambda d: (d / "CONCEPT.csv").stat().st_size, reverse=True)
+
+
+def check_same_release(dirs: list[Path]) -> str:
+    releases = {release(d) for d in dirs}
+    if len(releases) > 1:
+        raise ValueError(f"Athena bundles of different releases cannot be combined: {', '.join(sorted(releases))}")
+    return releases.pop()
 
 
 def present(vocab_dir: Path) -> list[str]:
@@ -121,23 +159,41 @@ def finish(conn: psycopg.Connection, sig: str, source: str) -> None:
     conn.execute("INSERT INTO vocab.load_info VALUES (%s, %s)", (sig, source))
 
 
+def copy_file(conn: psycopg.Connection, target: str, path: Path) -> None:
+    with conn.cursor().copy(f"COPY {target} FROM STDIN {COPY_OPTIONS}") as copy, path.open("rb") as fh:
+        while block := fh.read(CHUNK):
+            copy.write(block)
+
+
+def merge_file(conn: psycopg.Connection, table: str, path: Path) -> None:
+    """Add the rows of a further bundle whose key is not in the table yet."""
+    conn.execute(f"CREATE TEMP TABLE extra (LIKE vocab.{table}) ON COMMIT DROP")
+    copy_file(conn, "extra", path)
+    conn.execute("ANALYZE extra")
+    same = " AND ".join(f"t.{k} = e.{k}" for k in KEYS[table])
+    conn.execute(f"INSERT INTO vocab.{table} SELECT e.* FROM extra AS e "
+                 f"WHERE NOT EXISTS (SELECT 1 FROM vocab.{table} AS t WHERE {same})")
+    conn.execute("DROP TABLE extra")
+
+
 def load(conn: psycopg.Connection, vocab_dir: Path, force: bool = False) -> dict:
-    tables = present(vocab_dir)
-    sig = signature(vocab_dir, tables)
-    info = {"release": release(vocab_dir), "signature": sig}
+    dirs = bundles(vocab_dir)
+    tables = {d: present(d) for d in dirs}
+    info = {"release": check_same_release(dirs), "bundles": len(dirs)}
+    sig = info["signature"] = " + ".join(signature(d, tables[d]) for d in dirs)
     if not force and loaded_signature(conn) == sig:
         conn.commit()
         return {**info, "skipped": True}
     counts = {}
     with conn.transaction():
         create_tables(conn)
-        for table in tables:
-            with (
-                conn.cursor().copy(f"COPY vocab.{table} FROM STDIN {COPY_OPTIONS}") as copy,
-                (vocab_dir / f"{table.upper()}.csv").open("rb") as fh,
-            ):
-                while block := fh.read(CHUNK):
-                    copy.write(block)
+        for table in TABLES:
+            for i, d in enumerate(x for x in dirs if table in tables[x]):
+                path = d / f"{table.upper()}.csv"
+                if i == 0:
+                    copy_file(conn, f"vocab.{table}", path)
+                else:
+                    merge_file(conn, table, path)
             counts[table] = conn.execute(f"SELECT count(*) FROM vocab.{table}").fetchone()[0]
         finish(conn, sig, "athena")
     for table in TABLES:

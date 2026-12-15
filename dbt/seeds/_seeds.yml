@@ -12,24 +12,24 @@ seeds:
   - name: crosswalk_condition_terms
     description: AE and MH preferred terms (MedDRA PT text) to standard SNOMED concepts (convention C5).
     config:
-      column_types: {term: text, concept_id: integer, method: text, note: text}
+      column_types: {term: text, concept_id: integer, concept_name: text, domain_id: text, vocabulary_id: text, concept_class_id: text, standard_concept: text, concept_code: text, method: text, note: text}
   - name: crosswalk_drug_terms
-    description: CM drug names (CMDECOD where coded, else CMTRT) to RxNorm or RxNorm Extension ingredients (C5).
+    description: CM drug names (CMDECOD where coded, else CMTRT) to RxNorm or RxNorm Extension ingredients, or drug forms for combinations (C5).
     config:
-      column_types: {term: text, concept_id: integer, method: text, note: text}
+      column_types: {term: text, concept_id: integer, concept_name: text, domain_id: text, vocabulary_id: text, concept_class_id: text, standard_concept: text, concept_code: text, method: text, note: text}
   - name: crosswalk_lab_tests
     description: LB test (category, test code, standard unit) to LOINC.
     config:
-      column_types: {lbcat: text, lbtestcd: text, lbstresu: text, concept_id: integer, method: text, note: text}
+      column_types: {lbcat: text, lbtestcd: text, lbstresu: text, concept_id: integer, concept_name: text, domain_id: text, vocabulary_id: text, concept_class_id: text, standard_concept: text, concept_code: text, note: text}
   - name: crosswalk_lab_values
     description: Categorical LB results to value concepts.
     config:
-      column_types: {lbtestcd: text, lbstresc: text, concept_id: integer, note: text}
+      column_types: {lbtestcd: text, lbstresc: text, concept_id: integer, concept_name: text, domain_id: text, vocabulary_id: text, concept_class_id: text, standard_concept: text, concept_code: text, note: text}
   - name: crosswalk_lab_units
     description: LB standard units to UCUM concepts.
     config:
-      column_types: {unit: text, concept_id: integer, note: text}
+      column_types: {unit: text, concept_id: integer, concept_name: text, domain_id: text, vocabulary_id: text, concept_class_id: text, standard_concept: text, concept_code: text, note: text}
   - name: crosswalk_cdisc_terms
     description: CDISC submission values to (non-standard) CDISC vocabulary concepts for *_source_concept_id fields.
     config:
-      column_types: {codelist: text, submission_value: text, concept_id: integer, note: text}
+      column_types: {codelist: text, submission_value: text, concept_id: integer, concept_name: text, domain_id: text, vocabulary_id: text, concept_class_id: text, standard_concept: text, concept_code: text, note: text}

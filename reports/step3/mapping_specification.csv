@@ -52,175 +52,196 @@ block,table,block_source,field,source_variables,vocabulary,concepts,rule
 7,observation,"AE (linked attributes, C6)",observation_source_value,AE.AESEV,,,"the SDTM variable name (AESEV, AESER, ...)"
 7,observation,"AE (linked attributes, C6)",observation_source_concept_id,,CDISCPILOT01,,custom concept per attribute
 7,observation,"AE (linked attributes, C6)",value_source_value,AE.AESEV,,,the submission value
-7,observation,"AE (linked attributes, C6)",observation_event_id,AE.AESEQ,,,condition_occurrence_id of the AE
-7,observation,"AE (linked attributes, C6)",obs_event_field_concept_id,,,1147127,1147127 (or the field concept of the table the AE was routed to)
-8,death,"DM, AE",person_id,DM.USUBJID,,,lookup
-8,death,"DM, AE",death_date,"DM.DTHDTC, DM.DTHFL",,,DTHDTC (all 3 complete); partial dates per C2. One death per person; DS DEATH dates are checked against it
-8,death,"DM, AE",death_type_concept_id,,,32809,32809
-8,death,"DM, AE",cause_concept_id,AE.AESDTH,,,condition_concept_id of the subject's AE with AESDTH = Y
-8,death,"DM, AE",cause_source_value,AE.AESDTH,,,AEDECOD of that AE
-9,observation,MH (D2),observation_id,"MH.USUBJID, MH.MHSEQ",,,surrogate key
-9,observation,MH (D2),person_id,MH.USUBJID,,,lookup
-9,observation,MH (D2),observation_concept_id,,LOINC,43054928,43054928 Medical history (CDM v5.4 convention)
-9,observation,MH (D2),observation_date,,,,the person's observation_period_start_date (CDM v5.4 convention)
-9,observation,MH (D2),observation_type_concept_id,,,32809,32809
-9,observation,MH (D2),value_as_concept_id,MH.MHDECOD,SNOMED,,preferred term -> SNOMED as for AE (C5)
-9,observation,MH (D2),observation_source_value,MH.MHDECOD,,,copied
-9,observation,MH (D2),qualifier_source_value,MH.MHCAT,,,"PRIMARY DIAGNOSIS, HISTORICAL DIAGNOSIS, SIGNIFICANT PRE-EXISTING CONDITION"
-9,observation,MH (D2),visit_occurrence_id,MH.VISITNUM,,,C4
-10,observation,MH severity (C6),observation_id,MH.MHSEQ,,,surrogate key
-10,observation,MH severity (C6),person_id,MH.USUBJID,,,lookup
-10,observation,MH severity (C6),observation_concept_id,,,1988572,1988572 Condition severity
-10,observation,MH severity (C6),observation_date,,,,date of the parent MH observation
-10,observation,MH severity (C6),observation_type_concept_id,,,32809,32809
-10,observation,MH severity (C6),value_as_concept_id,MH.MHSEV,,"4116992, 37165778, 4087703",as AESEV
-10,observation,MH severity (C6),observation_event_id,MH.MHSEQ,,,observation_id of the MH record
-10,observation,MH severity (C6),obs_event_field_concept_id,,,1147165,1147165
-11,observation,"MH onset date (D2, C6)",observation_id,MH.MHSEQ,,,surrogate key
-11,observation,"MH onset date (D2, C6)",person_id,MH.USUBJID,,,lookup
-11,observation,"MH onset date (D2, C6)",observation_concept_id,,,4181873,4181873 Date of onset
-11,observation,"MH onset date (D2, C6)",observation_date,MH.MHSTDTC,,,"the onset date; partial dates completed as start dates (C2): 517 year only, 131 year and month"
-11,observation,"MH onset date (D2, C6)",observation_type_concept_id,,,32809,32809
-11,observation,"MH onset date (D2, C6)",value_as_string,MH.MHSTDTC,,,"MHSTDTC as collected (e.g. '1998' or '1998-06'), so a partial onset stays visible in OMOP"
-11,observation,"MH onset date (D2, C6)",observation_event_id,MH.MHSEQ,,,observation_id of the MH record
-11,observation,"MH onset date (D2, C6)",obs_event_field_concept_id,,,1147165,1147165
-12,drug_exposure,EX,drug_exposure_id,"EX.USUBJID, EX.EXSEQ",,,surrogate key
-12,drug_exposure,EX,person_id,EX.USUBJID,,,lookup
-12,drug_exposure,EX,drug_concept_id,EX.EXTRT,RxNorm,"1735454, 19047135","XANOMELINE -> 1735454 (RxNorm ingredient, standard since RXCUI 2694828); PLACEBO -> 19047135"
-12,drug_exposure,EX,drug_exposure_start_date,EX.EXSTDTC,,,copied (all complete)
-12,drug_exposure,EX,drug_exposure_end_date,EX.EXENDTC,,,"EXENDTC; if missing (6), the DS disposition date when on or after the start (as ADSL TRTEDT), else the start date"
-12,drug_exposure,EX,verbatim_end_date,EX.EXENDTC,,,EXENDTC when present
-12,drug_exposure,EX,drug_type_concept_id,,,32809,32809
-12,drug_exposure,EX,days_supply,"EX.EXSTDTC, EX.EXENDTC",,,end - start + 1
-12,drug_exposure,EX,quantity,EX.EXDOSFRQ,,,number of daily patches = days_supply (EXDOSFRQ is QD for every record)
-12,drug_exposure,EX,sig,"EX.EXDOSE, EX.EXDOSU, EX.EXDOSFRQ",,,e.g. '54 mg QD'
-12,drug_exposure,EX,route_concept_id,EX.EXROUTE,SNOMED,4262099,TRANSDERMAL -> 4262099
-12,drug_exposure,EX,route_source_value,EX.EXROUTE,,,copied
-12,drug_exposure,EX,drug_source_value,EX.EXTRT,,,copied
-12,drug_exposure,EX,drug_source_concept_id,"EX.EXTRT, EX.EXDOSE, EX.EXDOSFRM",CDISCPILOT01,,"custom concept per product: placebo patch, xanomeline 54 mg/day patch, xanomeline 81 mg/day patch"
-12,drug_exposure,EX,dose_unit_source_value,EX.EXDOSU,,,copied
-12,drug_exposure,EX,visit_occurrence_id,EX.VISITNUM,,,C4
-13,drug_exposure,CM,drug_exposure_id,"CM.USUBJID, CM.CMSEQ",,,surrogate key
-13,drug_exposure,CM,person_id,CM.USUBJID,,,lookup
-13,drug_exposure,CM,drug_concept_id,"CM.CMDECOD, CM.CMTRT",RxNorm,,"CMDECOD (WHODrug name) where coded, else CMTRT (verbatim; CMDECOD is 'UNCODED' for 6,085) -> RxNorm / RxNorm Extension ingredient by name or synonym, then reviewed crosswalk (C5); 0 if unmatched"
-13,drug_exposure,CM,drug_exposure_start_date,CM.CMSTDTC,,,"partial dates per C2 (5,454 records)"
-13,drug_exposure,CM,drug_exposure_end_date,CM.CMENDTC,,,"partial per C2; missing (6,812) -> observation_period_end_date (D4)"
-13,drug_exposure,CM,verbatim_end_date,CM.CMENDTC,,,CMENDTC when complete
-13,drug_exposure,CM,drug_type_concept_id,,,32809,32809
-13,drug_exposure,CM,sig,"CM.CMDOSE, CM.CMDOSU, CM.CMDOSFRQ",,,e.g. '81 mg QD'
-13,drug_exposure,CM,route_concept_id,CM.CMROUTE,SNOMED,"4132161, 4263689, 4184451, 40486069, 4302612, 4262099, 4142048, 4262914, 4057765, 4292110, 4171047, 4023156, 4290759","ORAL 4132161, TOPICAL 4263689, OPHTHALMIC 4184451, RESPIRATORY (INHALATION) 40486069, INTRAMUSCULAR 4302612, TRANSDERMAL 4262099, SUBCUTANEOUS 4142048, NASAL 4262914, VAGINAL 4057765, SUBLINGUAL 4292110, INTRAVENOUS 4171047, AURICULAR (OTIC) 4023156, RECTAL 4290759"
-13,drug_exposure,CM,route_source_value,CM.CMROUTE,,,copied
-13,drug_exposure,CM,drug_source_value,CM.CMTRT,,,copied
-13,drug_exposure,CM,drug_source_concept_id,CM.CMDECOD,WHODrug,,0: WHODrug has no OMOP vocabulary (licensing gap)
-13,drug_exposure,CM,dose_unit_source_value,CM.CMDOSU,,,copied
-14,measurement,LB,measurement_id,"LB.USUBJID, LB.LBSEQ",,,surrogate key
-14,measurement,LB,person_id,LB.USUBJID,,,lookup
-14,measurement,LB,measurement_concept_id,"LB.LBTESTCD, LB.LBCAT, LB.LBSTRESU",LOINC,,"reviewed crosswalk of the 43 test codes to LOINC, built from the Athena LOINC table: component from LBTEST, property from the SI unit (mmol/L -> Moles/volume, g/L -> Mass/volume, U/L -> Catalytic activity/volume, GI/L -> Number/volume), system Ser/Plas for chemistry, Bld for haematology, Urine for urinalysis; 0 if none fits"
-14,measurement,LB,measurement_date,LB.LBDTC,,,date part
-14,measurement,LB,measurement_datetime,LB.LBDTC,,,"when LBDTC has a time (59,355 records)"
-14,measurement,LB,measurement_type_concept_id,,,32856,32856 Lab
-14,measurement,LB,value_as_number,LB.LBSTRESN,,,"LBSTRESN; for results like '<3.42' the number, with operator_concept_id"
-14,measurement,LB,operator_concept_id,LB.LBSTRESC,Meas Value Operator,,"'<', '<=', '>', '>=' prefixes of LBSTRESC; concept resolved from the Athena download"
-14,measurement,LB,value_as_concept_id,LB.LBSTRESC,LOINC/SNOMED,,"categorical results (urinalysis colour, ketones; morphology grades) via a reviewed crosswalk; 0 if none"
-14,measurement,LB,unit_concept_id,LB.LBSTRESU,UCUM,,"crosswalk of the 12 units (mmol/L, GI/L -> 10*9/L, TI/L -> 10*12/L, fmol(Fe) -> fmol, ...)"
-14,measurement,LB,range_low,LB.LBSTNRLO,,,copied
-14,measurement,LB,range_high,LB.LBSTNRHI,,,copied
-14,measurement,LB,visit_occurrence_id,LB.VISITNUM,,,C4
-14,measurement,LB,measurement_source_value,LB.LBTESTCD,,,copied
-14,measurement,LB,measurement_source_concept_id,LB.LBTESTCD,CDISC,,"CDISC vocabulary concept of the test code if present in the Athena download, else 0"
-14,measurement,LB,unit_source_value,LB.LBSTRESU,,,copied
-14,measurement,LB,value_source_value,LB.LBORRES,,,the result as collected
-15,measurement,VS,measurement_id,"VS.USUBJID, VS.VSSEQ",,,surrogate key
-15,measurement,VS,person_id,VS.USUBJID,,,lookup
-15,measurement,VS,measurement_concept_id,"VS.VSTESTCD, VS.VSPOS, VS.VSLOC",LOINC,"3035856, 3009395, 3019962, 3013940, 40771526, 40771524, 3006322, 3025163, 3020891, 3025315, 3036277","SYSBP standing 3035856 / supine 3009395; DIABP standing 3019962 / supine 3013940; PULSE standing 40771526 / supine 40771524; TEMP oral cavity 3006322, ear 3025163, no location 3020891; WEIGHT 3025315; HEIGHT 3036277"
-15,measurement,VS,measurement_date,VS.VSDTC,,,copied
-15,measurement,VS,measurement_type_concept_id,,,32809,32809
-15,measurement,VS,value_as_number,VS.VSSTRESN,,,copied
-15,measurement,VS,unit_concept_id,VS.VSSTRESU,UCUM,"8876, 8541, 586323, 9529, 8582","mmHg 8876, BEATS/MIN 8541, C 586323, kg 9529, cm 8582"
-15,measurement,VS,visit_occurrence_id,VS.VISITNUM,,,C4
-15,measurement,VS,measurement_source_value,VS.VSTESTCD,,,copied
-15,measurement,VS,unit_source_value,VS.VSSTRESU,,,copied
-15,measurement,VS,value_source_value,VS.VSORRES,,,the result as collected
-16,measurement,QS (D5),measurement_id,"QS.USUBJID, QS.QSSEQ",,,surrogate key
-16,measurement,QS (D5),person_id,QS.USUBJID,,,lookup
-16,measurement,QS (D5),measurement_concept_id,QS.QSTESTCD,SNOMED,4157231,"ACTOT -> 4157231 (approximation, D5); all other test codes -> 0"
-16,measurement,QS (D5),measurement_date,QS.QSDTC,,,copied
-16,measurement,QS (D5),measurement_type_concept_id,QS.QSDRVFL,,"32809, 32880","QSDRVFL = Y (totals derived in SDTM) -> 32880, else 32809"
-16,measurement,QS (D5),value_as_number,QS.QSSTRESN,,,copied
-16,measurement,QS (D5),unit_concept_id,QS.QSSTRESU,UCUM,8555,sec -> 8555; no unit otherwise
-16,measurement,QS (D5),visit_occurrence_id,QS.VISITNUM,,,C4
-16,measurement,QS (D5),measurement_source_value,QS.QSTESTCD,,,copied
-16,measurement,QS (D5),measurement_source_concept_id,"QS.QSCAT, QS.QSTESTCD, QS.QSTEST, QS.QSSCAT",CDISCPILOT01,,"custom concept per (QSCAT, QSTESTCD), named from QSTEST with the instrument (QSCAT) and NPI-X domain (QSSCAT)"
-16,measurement,QS (D5),unit_source_value,QS.QSSTRESU,,,copied
-16,measurement,QS (D5),value_source_value,QS.QSORRES,,,the answer as collected
-17,observation,SC,observation_id,"SC.USUBJID, SC.SCSEQ",,,surrogate key
-17,observation,SC,person_id,SC.USUBJID,,,lookup
-17,observation,SC,observation_concept_id,SC.SCTESTCD,LOINC,42528764,EDLEVEL -> 42528764 Years of education
-17,observation,SC,observation_date,SC.SCDTC,,,copied
-17,observation,SC,observation_type_concept_id,,,32809,32809
-17,observation,SC,value_as_number,SC.SCSTRESN,,,copied
-17,observation,SC,observation_source_value,SC.SCTESTCD,,,copied
-17,observation,SC,value_source_value,SC.SCORRES,,,copied
-18,observation,"DS disposition events, SUPPDS",observation_id,"DS.USUBJID, DS.DSSEQ",,,surrogate key
-18,observation,"DS disposition events, SUPPDS",person_id,DS.USUBJID,,,lookup
-18,observation,"DS disposition events, SUPPDS",observation_concept_id,"DS.DSDECOD, DS.DSCAT, SUPPDS.QNAM",SNOMED,"40482840, 40480675, 44811247, 4087907","COMPLETED 40482840; SCREEN FAILURE 40480675; LOST TO FOLLOW-UP 44811247; ADVERSE EVENT, WITHDRAWAL BY SUBJECT, STUDY TERMINATED BY SPONSOR, PROTOCOL VIOLATION, LACK OF EFFICACY, PHYSICIAN DECISION, DEATH -> 4087907 Patient withdrawn from trial. SUPPDS ENTCRIT (protocol entry criteria not met) -> 40480675, linked to its DS record (C6)"
-18,observation,"DS disposition events, SUPPDS",observation_date,DS.DSSTDTC,,,copied
-18,observation,"DS disposition events, SUPPDS",observation_type_concept_id,,,32809,32809
-18,observation,"DS disposition events, SUPPDS",value_as_string,"DS.DSDECOD, SUPPDS.QVAL",,,the reason (DSDECOD) for 4087907 records
-18,observation,"DS disposition events, SUPPDS",observation_source_value,"DS.DSDECOD, SUPPDS.QLABEL",,,copied
-18,observation,"DS disposition events, SUPPDS",observation_source_concept_id,DS.DSDECOD,CDISCPILOT01,,custom concept per disposition term
-18,observation,"DS disposition events, SUPPDS",value_source_value,DS.DSTERM,,,the reported term
-18,observation,"DS disposition events, SUPPDS",visit_occurrence_id,DS.VISITNUM,,,C4
-18,observation,"DS disposition events, SUPPDS",observation_event_id,"SUPPDS.IDVAR, SUPPDS.IDVARVAL",,,ENTCRIT records: observation_id of the DS record
-18,observation,"DS disposition events, SUPPDS",obs_event_field_concept_id,,,1147165,ENTCRIT records: 1147165
-19,observation,DM (enrolment and arm),observation_id,DM.USUBJID,,,surrogate key
-19,observation,DM (enrolment and arm),person_id,DM.USUBJID,,,lookup
-19,observation,DM (enrolment and arm),observation_concept_id,,,"37017402, 618771",enrolment -> 37017402 Entered into drug clinical trial; arm -> 618771 Clinical trial arm
-19,observation,DM (enrolment and arm),observation_date,"DM.RFSTDTC, SV.SVSTDTC",,,enrolment: first SV date; arm: RFSTDTC (first dose; SDTM has no randomisation date)
-19,observation,DM (enrolment and arm),observation_type_concept_id,,,32809,32809
-19,observation,DM (enrolment and arm),value_as_string,"DM.STUDYID, DM.ARM, DM.ACTARM",,,enrolment: STUDYID; arm: ARM (planned) or ACTARM (actual)
-19,observation,DM (enrolment and arm),qualifier_source_value,,,,arm: 'PLANNED' or 'ACTUAL'
-19,observation,DM (enrolment and arm),observation_source_value,"DM.ARMCD, DM.ACTARMCD",,,arm: ARMCD or ACTARMCD
-19,observation,DM (enrolment and arm),observation_source_concept_id,DM.ARMCD,CDISCPILOT01,,arm: custom concept per arm
-20,fact_relationship,RELREC,domain_concept_id_1,,,"19, 27","19 Condition for the AE, 27 Observation for the DS record"
-20,fact_relationship,RELREC,fact_id_1,"RELREC.RDOMAIN, RELREC.IDVAR, RELREC.IDVARVAL, RELREC.USUBJID",,,condition_occurrence_id (AE) or observation_id (DS)
-20,fact_relationship,RELREC,domain_concept_id_2,,,"19, 27",the other record's domain
-20,fact_relationship,RELREC,fact_id_2,RELREC.RELID,,,the other record of the same RELID
-20,fact_relationship,RELREC,relationship_concept_id,,,"45754811, 45754810",AE -> DS 45754811 Causes; DS -> AE 45754810 Caused by
-21,episode,SE (treatment elements),episode_id,"SE.USUBJID, SE.SESEQ",,,surrogate key
-21,episode,SE (treatment elements),person_id,SE.USUBJID,,,lookup
-21,episode,SE (treatment elements),episode_concept_id,,,32531,32531 Treatment Regimen
-21,episode,SE (treatment elements),episode_start_date,SE.SESTDTC,,,copied
-21,episode,SE (treatment elements),episode_end_date,SE.SEENDTC,,,copied
-21,episode,SE (treatment elements),episode_number,SE.SESEQ,,,order of the subject's treatment elements
-21,episode,SE (treatment elements),episode_object_concept_id,SE.ETCD,,"19047135, 1735454","PBO -> 19047135 placebo; LO, HIS, HIM, HIE -> 1735454 xanomeline"
-21,episode,SE (treatment elements),episode_type_concept_id,,,32809,32809
-21,episode,SE (treatment elements),episode_source_value,"SE.ETCD, SE.ELEMENT",,,ETCD
-21,episode,SE (treatment elements),episode_source_concept_id,SE.ETCD,CDISCPILOT01,,custom concept per element (keeps the 54 / 81 / 54 mg high-dose titration steps)
-22,episode_event,"EX, SE",episode_id,SE.SESEQ,,,the episode whose dates contain the exposure start
-22,episode_event,"EX, SE",event_id,EX.EXSEQ,,,drug_exposure_id
-22,episode_event,"EX, SE",episode_event_field_concept_id,,,1147094,1147094
-23,cohort_definition,"SUPPDM, DM",cohort_definition_id,"SUPPDM.QNAM, DM.ARMCD",,,1 to 9
-23,cohort_definition,"SUPPDM, DM",cohort_definition_name,"SUPPDM.QLABEL, DM.ARM",,,"e.g. 'Efficacy Population Flag', 'Xanomeline High Dose'"
-23,cohort_definition,"SUPPDM, DM",cohort_definition_description,,,,the population rule from the ADaM define.xml and SAP
-23,cohort_definition,"SUPPDM, DM",definition_type_concept_id,,,32880,32880
-23,cohort_definition,"SUPPDM, DM",subject_concept_id,,,1147314,1147314 person
-24,cohort,"SUPPDM, DM (results schema)",cohort_definition_id,"SUPPDM.QNAM, DM.ARMCD",,,lookup
-24,cohort,"SUPPDM, DM (results schema)",subject_id,"SUPPDM.USUBJID, SUPPDM.QVAL",,,person_id where QVAL = Y
-24,cohort,"SUPPDM, DM (results schema)",cohort_start_date,DM.RFSTDTC,,,RFSTDTC
-24,cohort,"SUPPDM, DM (results schema)",cohort_end_date,,,,observation_period_end_date
-25,cdm_source,"TS, sources.yaml",cdm_source_name,"TS.TSPARMCD, TS.TSVAL",,,TS TITLE
-25,cdm_source,"TS, sources.yaml",cdm_source_abbreviation,DM.STUDYID,,,CDISCPILOT01
-25,cdm_source,"TS, sources.yaml",cdm_holder,,,,'cdisc-pilot-omop portfolio build'
-25,cdm_source,"TS, sources.yaml",source_release_date,,,,date of the pinned CDISC repository commit (2024-12-20)
-25,cdm_source,"TS, sources.yaml",cdm_release_date,,,,build date
-25,cdm_source,"TS, sources.yaml",cdm_version,,,,'5.4'
-25,cdm_source,"TS, sources.yaml",cdm_version_concept_id,,,756265,756265
-25,cdm_source,"TS, sources.yaml",vocabulary_version,,,,vocabulary_version of the 'None' row in the Athena download
-25,cdm_source,"TS, sources.yaml",source_description,TS.TSPARM,,,"indication, phase, design and treatments from TS"
-25,cdm_source,"TS, sources.yaml",source_documentation_reference,,,,URL of the CDISC repository at the pinned commit
-26,metadata,"TS, TI",metadata_id,"TS.TSSEQ, TI.IETESTCD",,,surrogate key
-26,metadata,"TS, TI",metadata_concept_id,,,,0 (no concept for trial summary parameters)
-26,metadata,"TS, TI",metadata_type_concept_id,,,32809,32809
-26,metadata,"TS, TI",name,"TS.TSPARMCD, TI.IETESTCD, TI.IECAT",,,"TSPARMCD; for TI, IECAT and IETESTCD"
-26,metadata,"TS, TI",value_as_string,"TS.TSVAL, TI.IETEST",,,copied
+7,observation,"AE (linked attributes, C6)",observation_event_id,AE.AESEQ,,,ID of the AE's row in the table it was routed to (C5)
+7,observation,"AE (linked attributes, C6)",obs_event_field_concept_id,,,"1147127, 1147165, 1147082, 1147138",field concept of that table (C6)
+8,observation,"AE (Observation-domain terms, C5)",observation_id,AE.AESEQ,,,surrogate key
+8,observation,"AE (Observation-domain terms, C5)",person_id,AE.USUBJID,,,lookup
+8,observation,"AE (Observation-domain terms, C5)",observation_concept_id,AE.AEDECOD,SNOMED,,as condition_concept_id
+8,observation,"AE (Observation-domain terms, C5)",observation_date,AE.AESTDTC,,,"C2; the table has no end date, so AEENDTC stays in the lineage table (C3)"
+8,observation,"AE (Observation-domain terms, C5)",observation_type_concept_id,,,32809,32809
+8,observation,"AE (Observation-domain terms, C5)",observation_source_value,AE.AEDECOD,,,copied
+9,procedure_occurrence,"AE (Procedure-domain terms, C5)",procedure_occurrence_id,"AE.USUBJID, AE.AESEQ",,,surrogate key
+9,procedure_occurrence,"AE (Procedure-domain terms, C5)",person_id,AE.USUBJID,,,lookup
+9,procedure_occurrence,"AE (Procedure-domain terms, C5)",procedure_concept_id,AE.AEDECOD,SNOMED,,as condition_concept_id
+9,procedure_occurrence,"AE (Procedure-domain terms, C5)",procedure_date,AE.AESTDTC,,,C2
+9,procedure_occurrence,"AE (Procedure-domain terms, C5)",procedure_end_date,AE.AEENDTC,,,C2; empty when missing
+9,procedure_occurrence,"AE (Procedure-domain terms, C5)",procedure_type_concept_id,,,32809,32809
+9,procedure_occurrence,"AE (Procedure-domain terms, C5)",procedure_source_value,AE.AEDECOD,,,copied
+9,procedure_occurrence,"AE (Procedure-domain terms, C5)",procedure_source_concept_id,,,,"0, as condition_source_concept_id"
+10,measurement,"AE (Measurement-domain terms, C5)",measurement_id,"AE.USUBJID, AE.AESEQ",,,surrogate key
+10,measurement,"AE (Measurement-domain terms, C5)",person_id,AE.USUBJID,,,lookup
+10,measurement,"AE (Measurement-domain terms, C5)",measurement_concept_id,AE.AEDECOD,SNOMED,,"as condition_concept_id; the concept carries the result, so there is no value"
+10,measurement,"AE (Measurement-domain terms, C5)",measurement_date,AE.AESTDTC,,,"C2; the table has no end date, so AEENDTC stays in the lineage table (C3)"
+10,measurement,"AE (Measurement-domain terms, C5)",measurement_type_concept_id,,,32809,32809
+10,measurement,"AE (Measurement-domain terms, C5)",measurement_source_value,AE.AEDECOD,,,copied
+10,measurement,"AE (Measurement-domain terms, C5)",measurement_source_concept_id,,,,"0, as condition_source_concept_id"
+11,death,"DM, AE",person_id,DM.USUBJID,,,lookup
+11,death,"DM, AE",death_date,"DM.DTHDTC, DM.DTHFL",,,DTHDTC (all 3 complete); partial dates per C2. One death per person; DS DEATH dates are checked against it
+11,death,"DM, AE",death_type_concept_id,,,32809,32809
+11,death,"DM, AE",cause_concept_id,AE.AESDTH,,,condition_concept_id of the subject's AE with AESDTH = Y
+11,death,"DM, AE",cause_source_value,AE.AESDTH,,,AEDECOD of that AE
+12,observation,MH (D2),observation_id,"MH.USUBJID, MH.MHSEQ",,,surrogate key
+12,observation,MH (D2),person_id,MH.USUBJID,,,lookup
+12,observation,MH (D2),observation_concept_id,,LOINC,43054928,43054928 Medical history (CDM v5.4 convention)
+12,observation,MH (D2),observation_date,,,,the person's observation_period_start_date (CDM v5.4 convention)
+12,observation,MH (D2),observation_type_concept_id,,,32809,32809
+12,observation,MH (D2),value_as_concept_id,"MH.MHDECOD, MH.MHTERM",SNOMED,,"preferred term -> SNOMED as for AE (C5); MHTERM for the 254 primary diagnosis records, which have no MHDECOD (all ALZHEIMER'S DISEASE)"
+12,observation,MH (D2),observation_source_value,"MH.MHDECOD, MH.MHTERM",,,"MHDECOD, else MHTERM"
+12,observation,MH (D2),qualifier_source_value,MH.MHCAT,,,"PRIMARY DIAGNOSIS, HISTORICAL DIAGNOSIS, SIGNIFICANT PRE-EXISTING CONDITION"
+12,observation,MH (D2),visit_occurrence_id,MH.VISITNUM,,,C4
+13,observation,MH severity (C6),observation_id,MH.MHSEQ,,,surrogate key
+13,observation,MH severity (C6),person_id,MH.USUBJID,,,lookup
+13,observation,MH severity (C6),observation_concept_id,,,1988572,1988572 Condition severity
+13,observation,MH severity (C6),observation_date,,,,date of the parent MH observation
+13,observation,MH severity (C6),observation_type_concept_id,,,32809,32809
+13,observation,MH severity (C6),value_as_concept_id,MH.MHSEV,,"4116992, 37165778, 4087703",as AESEV
+13,observation,MH severity (C6),observation_event_id,MH.MHSEQ,,,observation_id of the MH record
+13,observation,MH severity (C6),obs_event_field_concept_id,,,1147165,1147165
+14,observation,"MH onset date (D2, C6)",observation_id,MH.MHSEQ,,,surrogate key
+14,observation,"MH onset date (D2, C6)",person_id,MH.USUBJID,,,lookup
+14,observation,"MH onset date (D2, C6)",observation_concept_id,,,4181873,4181873 Date of onset
+14,observation,"MH onset date (D2, C6)",observation_date,MH.MHSTDTC,,,"the onset date; partial dates completed as start dates (C2): 517 year only, 131 year and month"
+14,observation,"MH onset date (D2, C6)",observation_type_concept_id,,,32809,32809
+14,observation,"MH onset date (D2, C6)",value_as_string,MH.MHSTDTC,,,"MHSTDTC as collected (e.g. '1998' or '1998-06'), so a partial onset stays visible in OMOP"
+14,observation,"MH onset date (D2, C6)",observation_event_id,MH.MHSEQ,,,observation_id of the MH record
+14,observation,"MH onset date (D2, C6)",obs_event_field_concept_id,,,1147165,1147165
+15,drug_exposure,EX,drug_exposure_id,"EX.USUBJID, EX.EXSEQ",,,surrogate key
+15,drug_exposure,EX,person_id,EX.USUBJID,,,lookup
+15,drug_exposure,EX,drug_concept_id,EX.EXTRT,RxNorm,"1735454, 19047135","XANOMELINE -> 1735454 (RxNorm ingredient, standard since RXCUI 2694828); PLACEBO -> 19047135"
+15,drug_exposure,EX,drug_exposure_start_date,EX.EXSTDTC,,,copied (all complete)
+15,drug_exposure,EX,drug_exposure_end_date,EX.EXENDTC,,,"EXENDTC; if missing (6), the DS disposition date when on or after the start (as ADSL TRTEDT), else the start date"
+15,drug_exposure,EX,verbatim_end_date,EX.EXENDTC,,,EXENDTC when present
+15,drug_exposure,EX,drug_type_concept_id,,,32809,32809
+15,drug_exposure,EX,days_supply,"EX.EXSTDTC, EX.EXENDTC",,,end - start + 1
+15,drug_exposure,EX,quantity,EX.EXDOSFRQ,,,number of daily patches = days_supply (EXDOSFRQ is QD for every record)
+15,drug_exposure,EX,sig,"EX.EXDOSE, EX.EXDOSU, EX.EXDOSFRQ",,,e.g. '54 mg QD'
+15,drug_exposure,EX,route_concept_id,EX.EXROUTE,SNOMED,4262099,TRANSDERMAL -> 4262099
+15,drug_exposure,EX,route_source_value,EX.EXROUTE,,,copied
+15,drug_exposure,EX,drug_source_value,EX.EXTRT,,,copied
+15,drug_exposure,EX,drug_source_concept_id,"EX.EXTRT, EX.EXDOSE, EX.EXDOSFRM",CDISCPILOT01,,"custom concept per product: placebo patch, xanomeline 54 mg/day patch, xanomeline 81 mg/day patch"
+15,drug_exposure,EX,dose_unit_source_value,EX.EXDOSU,,,copied
+15,drug_exposure,EX,visit_occurrence_id,EX.VISITNUM,,,C4
+16,drug_exposure,CM,drug_exposure_id,"CM.USUBJID, CM.CMSEQ",,,surrogate key
+16,drug_exposure,CM,person_id,CM.USUBJID,,,lookup
+16,drug_exposure,CM,drug_concept_id,"CM.CMDECOD, CM.CMTRT",RxNorm,,"CMDECOD (WHODrug name) where coded, else CMTRT (verbatim; CMDECOD is 'UNCODED' for 6,085) -> RxNorm / RxNorm Extension ingredient by name or synonym, then reviewed crosswalk (C5); 0 if unmatched"
+16,drug_exposure,CM,drug_exposure_start_date,CM.CMSTDTC,,,"partial dates per C2 (5,454 records)"
+16,drug_exposure,CM,drug_exposure_end_date,CM.CMENDTC,,,"partial per C2; missing (6,812) -> observation_period_end_date (D4)"
+16,drug_exposure,CM,verbatim_end_date,CM.CMENDTC,,,CMENDTC when complete
+16,drug_exposure,CM,drug_type_concept_id,,,32809,32809
+16,drug_exposure,CM,sig,"CM.CMDOSE, CM.CMDOSU, CM.CMDOSFRQ",,,e.g. '81 mg QD'
+16,drug_exposure,CM,route_concept_id,CM.CMROUTE,SNOMED,"4132161, 4263689, 4184451, 40486069, 4302612, 4262099, 4142048, 4262914, 4057765, 4292110, 4171047, 4023156, 4290759","ORAL 4132161, TOPICAL 4263689, OPHTHALMIC 4184451, RESPIRATORY (INHALATION) 40486069, INTRAMUSCULAR 4302612, TRANSDERMAL 4262099, SUBCUTANEOUS 4142048, NASAL 4262914, VAGINAL 4057765, SUBLINGUAL 4292110, INTRAVENOUS 4171047, AURICULAR (OTIC) 4023156, RECTAL 4290759"
+16,drug_exposure,CM,route_source_value,CM.CMROUTE,,,copied
+16,drug_exposure,CM,drug_source_value,CM.CMTRT,,,copied
+16,drug_exposure,CM,drug_source_concept_id,CM.CMDECOD,WHODrug,,0: WHODrug has no OMOP vocabulary (licensing gap)
+16,drug_exposure,CM,dose_unit_source_value,CM.CMDOSU,,,copied
+17,measurement,LB,measurement_id,"LB.USUBJID, LB.LBSEQ",,,surrogate key
+17,measurement,LB,person_id,LB.USUBJID,,,lookup
+17,measurement,LB,measurement_concept_id,"LB.LBTESTCD, LB.LBCAT, LB.LBSTRESU",LOINC,,"reviewed crosswalk of the 43 test codes to LOINC, built from the Athena LOINC table: component from LBTEST, property from the SI unit (mmol/L -> Moles/volume, g/L -> Mass/volume, U/L -> Catalytic activity/volume, GI/L -> Number/volume), system Ser/Plas for chemistry, Bld for haematology, Urine for urinalysis; 0 if none fits"
+17,measurement,LB,measurement_date,LB.LBDTC,,,date part
+17,measurement,LB,measurement_datetime,LB.LBDTC,,,"when LBDTC has a time (59,355 records)"
+17,measurement,LB,measurement_type_concept_id,,,32856,32856 Lab
+17,measurement,LB,value_as_number,LB.LBSTRESN,,,"LBSTRESN; for results like '<3.42' the number, with operator_concept_id"
+17,measurement,LB,operator_concept_id,LB.LBSTRESC,SNOMED,,"'<', '<=', '>', '>=' prefixes of LBSTRESC; SNOMED concept of domain Meas Value Operator, resolved from the Athena download"
+17,measurement,LB,value_as_concept_id,LB.LBSTRESC,LOINC/SNOMED,,"categorical results (urinalysis colour, ketones; morphology grades) via a reviewed crosswalk; 0 if none"
+17,measurement,LB,unit_concept_id,LB.LBSTRESU,UCUM,,"crosswalk of the 12 units (mmol/L, GI/L -> 10*9/L, TI/L -> 10*12/L, fmol(Fe) -> fmol, ...)"
+17,measurement,LB,range_low,LB.LBSTNRLO,,,copied
+17,measurement,LB,range_high,LB.LBSTNRHI,,,copied
+17,measurement,LB,visit_occurrence_id,LB.VISITNUM,,,C4
+17,measurement,LB,measurement_source_value,LB.LBTESTCD,,,copied
+17,measurement,LB,measurement_source_concept_id,LB.LBTESTCD,CDISC,,"CDISC vocabulary concept of the test code if present in the Athena download, else 0"
+17,measurement,LB,unit_source_value,LB.LBSTRESU,,,copied
+17,measurement,LB,value_source_value,LB.LBORRES,,,the result as collected
+18,measurement,VS,measurement_id,"VS.USUBJID, VS.VSSEQ",,,surrogate key
+18,measurement,VS,person_id,VS.USUBJID,,,lookup
+18,measurement,VS,measurement_concept_id,"VS.VSTESTCD, VS.VSPOS, VS.VSLOC",LOINC,"3035856, 3009395, 3019962, 3013940, 40771526, 40771524, 3006322, 3025163, 3020891, 3025315, 3036277","SYSBP standing 3035856 / supine 3009395; DIABP standing 3019962 / supine 3013940; PULSE standing 40771526 / supine 40771524; TEMP oral cavity 3006322, ear 3025163, no location 3020891; WEIGHT 3025315; HEIGHT 3036277"
+18,measurement,VS,measurement_date,VS.VSDTC,,,copied
+18,measurement,VS,measurement_type_concept_id,,,32809,32809
+18,measurement,VS,value_as_number,VS.VSSTRESN,,,copied
+18,measurement,VS,unit_concept_id,VS.VSSTRESU,UCUM,"8876, 8541, 586323, 9529, 8582","mmHg 8876, BEATS/MIN 8541, C 586323, kg 9529, cm 8582"
+18,measurement,VS,visit_occurrence_id,VS.VISITNUM,,,C4
+18,measurement,VS,measurement_source_value,VS.VSTESTCD,,,copied
+18,measurement,VS,unit_source_value,VS.VSSTRESU,,,copied
+18,measurement,VS,value_source_value,VS.VSORRES,,,the result as collected
+19,measurement,QS (D5),measurement_id,"QS.USUBJID, QS.QSSEQ",,,surrogate key
+19,measurement,QS (D5),person_id,QS.USUBJID,,,lookup
+19,measurement,QS (D5),measurement_concept_id,QS.QSTESTCD,SNOMED,4157231,"ACTOT -> 4157231 (approximation, D5); all other test codes -> 0"
+19,measurement,QS (D5),measurement_date,QS.QSDTC,,,copied
+19,measurement,QS (D5),measurement_type_concept_id,QS.QSDRVFL,,"32809, 32880","QSDRVFL = Y (totals derived in SDTM) -> 32880, else 32809"
+19,measurement,QS (D5),value_as_number,QS.QSSTRESN,,,copied
+19,measurement,QS (D5),unit_concept_id,QS.QSSTRESU,UCUM,8555,sec -> 8555; no unit otherwise
+19,measurement,QS (D5),visit_occurrence_id,QS.VISITNUM,,,C4
+19,measurement,QS (D5),measurement_source_value,QS.QSTESTCD,,,copied
+19,measurement,QS (D5),measurement_source_concept_id,"QS.QSCAT, QS.QSTESTCD, QS.QSTEST, QS.QSSCAT",CDISCPILOT01,,"custom concept per (QSCAT, QSTESTCD), named from QSTEST with the instrument (QSCAT) and NPI-X domain (QSSCAT)"
+19,measurement,QS (D5),unit_source_value,QS.QSSTRESU,,,copied
+19,measurement,QS (D5),value_source_value,QS.QSORRES,,,the answer as collected
+20,observation,SC,observation_id,"SC.USUBJID, SC.SCSEQ",,,surrogate key
+20,observation,SC,person_id,SC.USUBJID,,,lookup
+20,observation,SC,observation_concept_id,SC.SCTESTCD,LOINC,42528764,EDLEVEL -> 42528764 Years of education
+20,observation,SC,observation_date,SC.SCDTC,,,copied
+20,observation,SC,observation_type_concept_id,,,32809,32809
+20,observation,SC,value_as_number,SC.SCSTRESN,,,copied
+20,observation,SC,observation_source_value,SC.SCTESTCD,,,copied
+20,observation,SC,value_source_value,SC.SCORRES,,,copied
+21,observation,"DS disposition events, SUPPDS",observation_id,"DS.USUBJID, DS.DSSEQ",,,surrogate key
+21,observation,"DS disposition events, SUPPDS",person_id,DS.USUBJID,,,lookup
+21,observation,"DS disposition events, SUPPDS",observation_concept_id,"DS.DSDECOD, DS.DSCAT, SUPPDS.QNAM",SNOMED,"40482840, 40480675, 44811247, 37470332","COMPLETED 40482840; SCREEN FAILURE 40480675; LOST TO FOLLOW-UP 44811247; ADVERSE EVENT, WITHDRAWAL BY SUBJECT, STUDY TERMINATED BY SPONSOR, PROTOCOL VIOLATION, LACK OF EFFICACY, PHYSICIAN DECISION, DEATH -> 37470332 Withdrawn from clinical trial. SUPPDS ENTCRIT (protocol entry criteria not met) -> 40480675, linked to its DS record (C6)"
+21,observation,"DS disposition events, SUPPDS",observation_date,DS.DSSTDTC,,,copied
+21,observation,"DS disposition events, SUPPDS",observation_type_concept_id,,,32809,32809
+21,observation,"DS disposition events, SUPPDS",value_as_string,"DS.DSDECOD, SUPPDS.QVAL",,,the reason (DSDECOD) for 37470332 records
+21,observation,"DS disposition events, SUPPDS",observation_source_value,"DS.DSDECOD, SUPPDS.QLABEL",,,copied
+21,observation,"DS disposition events, SUPPDS",observation_source_concept_id,DS.DSDECOD,CDISCPILOT01,,custom concept per disposition term
+21,observation,"DS disposition events, SUPPDS",value_source_value,DS.DSTERM,,,the reported term
+21,observation,"DS disposition events, SUPPDS",visit_occurrence_id,DS.VISITNUM,,,C4
+21,observation,"DS disposition events, SUPPDS",observation_event_id,"SUPPDS.IDVAR, SUPPDS.IDVARVAL",,,ENTCRIT records: observation_id of the DS record
+21,observation,"DS disposition events, SUPPDS",obs_event_field_concept_id,,,1147165,ENTCRIT records: 1147165
+22,observation,DM (enrolment and arm),observation_id,DM.USUBJID,,,surrogate key
+22,observation,DM (enrolment and arm),person_id,DM.USUBJID,,,lookup
+22,observation,DM (enrolment and arm),observation_concept_id,,,"37017402, 618771",enrolment -> 37017402 Entered into drug clinical trial; arm -> 618771 Clinical trial arm
+22,observation,DM (enrolment and arm),observation_date,"DM.RFSTDTC, SV.SVSTDTC",,,enrolment: first SV date; arm: RFSTDTC (first dose; SDTM has no randomisation date)
+22,observation,DM (enrolment and arm),observation_type_concept_id,,,32809,32809
+22,observation,DM (enrolment and arm),value_as_string,"DM.STUDYID, DM.ARM, DM.ACTARM",,,enrolment: STUDYID; arm: ARM (planned) or ACTARM (actual)
+22,observation,DM (enrolment and arm),qualifier_source_value,,,,arm: 'PLANNED' or 'ACTUAL'
+22,observation,DM (enrolment and arm),observation_source_value,"DM.ARMCD, DM.ACTARMCD",,,arm: ARMCD or ACTARMCD
+22,observation,DM (enrolment and arm),observation_source_concept_id,DM.ARMCD,CDISCPILOT01,,arm: custom concept per arm
+23,fact_relationship,RELREC,domain_concept_id_1,,,"19, 27","19 Condition for the AE, 27 Observation for the DS record"
+23,fact_relationship,RELREC,fact_id_1,"RELREC.RDOMAIN, RELREC.IDVAR, RELREC.IDVARVAL, RELREC.USUBJID",,,condition_occurrence_id (AE) or observation_id (DS)
+23,fact_relationship,RELREC,domain_concept_id_2,,,"19, 27",the other record's domain
+23,fact_relationship,RELREC,fact_id_2,RELREC.RELID,,,the other record of the same RELID
+23,fact_relationship,RELREC,relationship_concept_id,,,"45754811, 45754810",AE -> DS 45754811 Causes; DS -> AE 45754810 Caused by
+24,episode,SE (treatment elements),episode_id,"SE.USUBJID, SE.SESEQ",,,surrogate key
+24,episode,SE (treatment elements),person_id,SE.USUBJID,,,lookup
+24,episode,SE (treatment elements),episode_concept_id,,,32531,32531 Treatment Regimen
+24,episode,SE (treatment elements),episode_start_date,SE.SESTDTC,,,copied
+24,episode,SE (treatment elements),episode_end_date,SE.SEENDTC,,,copied
+24,episode,SE (treatment elements),episode_number,SE.SESEQ,,,order of the subject's treatment elements
+24,episode,SE (treatment elements),episode_object_concept_id,SE.ETCD,,"19047135, 1735454","PBO -> 19047135 placebo; LO, HIS, HIM, HIE -> 1735454 xanomeline"
+24,episode,SE (treatment elements),episode_type_concept_id,,,32809,32809
+24,episode,SE (treatment elements),episode_source_value,"SE.ETCD, SE.ELEMENT",,,ETCD
+24,episode,SE (treatment elements),episode_source_concept_id,SE.ETCD,CDISCPILOT01,,custom concept per element (keeps the 54 / 81 / 54 mg high-dose titration steps)
+25,episode_event,"EX, SE",episode_id,SE.SESEQ,,,the episode whose dates contain the exposure start
+25,episode_event,"EX, SE",event_id,EX.EXSEQ,,,drug_exposure_id
+25,episode_event,"EX, SE",episode_event_field_concept_id,,,1147094,1147094
+26,cohort_definition,"SUPPDM, DM",cohort_definition_id,"SUPPDM.QNAM, DM.ARMCD",,,1 to 9
+26,cohort_definition,"SUPPDM, DM",cohort_definition_name,"SUPPDM.QLABEL, DM.ARM",,,"e.g. 'Efficacy Population Flag', 'Xanomeline High Dose'"
+26,cohort_definition,"SUPPDM, DM",cohort_definition_description,,,,the population rule from the ADaM define.xml and SAP
+26,cohort_definition,"SUPPDM, DM",definition_type_concept_id,,,32880,32880
+26,cohort_definition,"SUPPDM, DM",subject_concept_id,,,1147314,1147314 person
+27,cohort,"SUPPDM, DM (results schema)",cohort_definition_id,"SUPPDM.QNAM, DM.ARMCD",,,lookup
+27,cohort,"SUPPDM, DM (results schema)",subject_id,"SUPPDM.USUBJID, SUPPDM.QVAL",,,person_id where QVAL = Y
+27,cohort,"SUPPDM, DM (results schema)",cohort_start_date,DM.RFSTDTC,,,RFSTDTC
+27,cohort,"SUPPDM, DM (results schema)",cohort_end_date,,,,observation_period_end_date
+28,cdm_source,"TS, sources.yaml",cdm_source_name,"TS.TSPARMCD, TS.TSVAL",,,TS TITLE
+28,cdm_source,"TS, sources.yaml",cdm_source_abbreviation,DM.STUDYID,,,CDISCPILOT01
+28,cdm_source,"TS, sources.yaml",cdm_holder,,,,'cdisc-pilot-omop portfolio build'
+28,cdm_source,"TS, sources.yaml",source_release_date,,,,date of the pinned CDISC repository commit (2024-12-20)
+28,cdm_source,"TS, sources.yaml",cdm_release_date,,,,build date
+28,cdm_source,"TS, sources.yaml",cdm_version,,,,'5.4'
+28,cdm_source,"TS, sources.yaml",cdm_version_concept_id,,,756265,756265
+28,cdm_source,"TS, sources.yaml",vocabulary_version,,,,vocabulary_version of the 'None' row in the Athena download
+28,cdm_source,"TS, sources.yaml",source_description,TS.TSPARM,,,"indication, phase, design and treatments from TS"
+28,cdm_source,"TS, sources.yaml",source_documentation_reference,,,,URL of the CDISC repository at the pinned commit
+29,metadata,"TS, TI",metadata_id,"TS.TSSEQ, TI.IETESTCD",,,surrogate key
+29,metadata,"TS, TI",metadata_concept_id,,,,0 (no concept for trial summary parameters)
+29,metadata,"TS, TI",metadata_type_concept_id,,,32809,32809
+29,metadata,"TS, TI",name,"TS.TSPARMCD, TI.IETESTCD, TI.IECAT",,,"TSPARMCD; for TI, IECAT and IETESTCD"
+29,metadata,"TS, TI",value_as_string,"TS.TSVAL, TI.IETEST",,,copied

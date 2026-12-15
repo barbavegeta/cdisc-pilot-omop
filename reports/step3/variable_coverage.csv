@@ -170,7 +170,7 @@ MH,DOMAIN,dropped,implied by the target table
 MH,USUBJID,mapped,
 MH,MHSEQ,mapped,
 MH,MHSPID,dropped,"sponsor-defined identifier, no analytic content"
-MH,MHTERM,no home,Verbatim terms
+MH,MHTERM,mapped with loss,Verbatim terms
 MH,MHLLT,no home,MedDRA hierarchy
 MH,MHDECOD,mapped,
 MH,MHHLT,no home,MedDRA hierarchy

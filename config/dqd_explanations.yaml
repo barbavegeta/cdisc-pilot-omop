@@ -1,11 +1,10 @@
 # Explanations of the OHDSI DataQualityDashboard checks that fail on this build (R/run_dqd.R).
 # `cdisc-omop build-report` matches every failed check to an entry (check, table, field; '*' matches any) and
 # stops on a failure without one. Status:
-#   stub vocabulary  goes away when the Athena vocabulary replaces the stub (crosswalks of step 4)
 #   licensing gap    MedDRA and WHODrug are licensed and absent from OMOP's public vocabularies
 #   by design        follows an approved decision or rule of config/omop_mapping.yaml
 #   source           the pilot SDTM holds no data for it
-#   not built        derived table not built by this pipeline
+#   vocabulary       a property of the Athena content or of DQD's concept lists
 
 - check: sourceConceptRecordCompleteness
   table: CONDITION_OCCURRENCE
@@ -25,14 +24,6 @@
     EX records carry custom source concepts (one per product).
 
 - check: sourceConceptRecordCompleteness
-  table: MEASUREMENT
-  field: MEASUREMENT_SOURCE_CONCEPT_ID
-  status: stub vocabulary
-  explanation: >-
-    LB records take the CDISC vocabulary concept of LBTESTCD from the Athena download; the stub has none, so all
-    LB records are 0. QS and VS records have source concepts.
-
-- check: sourceConceptRecordCompleteness
   table: OBSERVATION
   field: OBSERVATION_SOURCE_CONCEPT_ID
   status: by design
@@ -42,50 +33,12 @@
     AESEV rows have source concept 0.
 
 - check: sourceValueCompleteness
-  table: CONDITION_OCCURRENCE
-  field: CONDITION_SOURCE_VALUE
-  status: stub vocabulary
-  explanation: >-
-    AE preferred terms are matched to SNOMED through the Athena download and the reviewed crosswalk (C5); with the
-    stub no term can be matched.
-
-- check: sourceValueCompleteness
-  table: DRUG_EXPOSURE
-  field: DRUG_SOURCE_VALUE
-  status: stub vocabulary
-  explanation: >-
-    CM drug names are matched to RxNorm through the Athena download and the reviewed crosswalk (C5); with the stub
-    only the investigational products (EX) are mapped.
-
-- check: sourceValueCompleteness
   table: MEASUREMENT
   field: MEASUREMENT_SOURCE_VALUE
   status: by design
   explanation: >-
     QS items other than ACTOT have no standard concept (D5) and keep custom source concepts, so most distinct QS
-    test codes are 0 by decision. LB test codes are 0 only while the stub is loaded.
-
-- check: standardConceptRecordCompleteness
-  table: CONDITION_OCCURRENCE
-  field: CONDITION_CONCEPT_ID
-  status: stub vocabulary
-  explanation: AE terms are matched to SNOMED through the Athena download (C5); none can be matched with the stub.
-
-- check: standardConceptRecordCompleteness
-  table: DEATH
-  field: CAUSE_CONCEPT_ID
-  status: stub vocabulary
-  explanation: >-
-    cause_concept_id is the condition concept of the subject's AE with AESDTH = Y, which is 0 until the AE terms
-    are matched to SNOMED.
-
-- check: standardConceptRecordCompleteness
-  table: DRUG_EXPOSURE
-  field: DRUG_CONCEPT_ID
-  status: stub vocabulary
-  explanation: >-
-    CM drug names are matched to RxNorm through the Athena download (C5); the stub holds only the EX product
-    concepts.
+    test codes are 0 by decision. LB, VS and AE source values are mapped.
 
 - check: standardConceptRecordCompleteness
   table: MEASUREMENT
@@ -93,16 +46,8 @@
   status: by design
   explanation: >-
     The 135 QS test codes other than ACTOT stay on concept 0 by decision D5: the OHDSI vocabulary has no concept
-    that fits the pilot's ADAS-Cog, CIBIC+, NPI-X, DAD, MMSE or Hachinski items. LB records are also 0 while the
-    stub is loaded; with Athena they map to LOINC.
-
-- check: standardConceptRecordCompleteness
-  table: MEASUREMENT
-  field: UNIT_CONCEPT_ID
-  status: stub vocabulary
-  explanation: >-
-    LB units are mapped to UCUM through the Athena download; with the stub only the VS units are mapped. Records
-    without a collected unit have a NULL unit_concept_id, as the CDM convention asks.
+    that fits the pilot's ADAS-Cog, CIBIC+, NPI-X, DAD, MMSE or Hachinski items. All LB
+    and VS records map to LOINC.
 
 - check: standardConceptRecordCompleteness
   table: OBSERVATION
@@ -125,18 +70,39 @@
 - check: measurePersonCompleteness
   table: PROCEDURE_OCCURRENCE
   status: source
-  explanation: The pilot SDTM has no procedures domain (PR); no source record maps to procedure_occurrence.
+  explanation: The pilot SDTM has no procedures domain (PR). The table holds only the AE records whose term maps to a
+    Procedure-domain concept (C5), from 9 subjects.
 
-- check: measurePersonCompleteness
-  table: CONDITION_ERA
-  status: not built
+- check: sourceConceptRecordCompleteness
+  table: PROCEDURE_OCCURRENCE
+  field: PROCEDURE_SOURCE_CONCEPT_ID
+  status: licensing gap
   explanation: >-
-    Era tables are derived from standard condition and ingredient concepts, which need the Athena vocabulary;
-    they are left empty.
+    The rows are AE records whose term maps to a procedure (C5). Their source vocabulary is MedDRA, so
+    procedure_source_concept_id is 0 by rule, as condition_source_concept_id.
 
-- check: measurePersonCompleteness
-  table: DRUG_ERA
-  status: not built
+- check: plausibleUnitConceptIds
+  table: MEASUREMENT
+  field: MEASUREMENT_CONCEPT_ID
+  concept_id: 3026361
+  status: vocabulary
   explanation: >-
-    Era tables are derived from standard condition and ingredient concepts, which need the Athena vocabulary;
-    they are left empty.
+    Red cell counts keep the SDTM standard unit TI/L, which is UCUM 10*12/L (8734). DQD's list for this concept
+    has million per microliter (8815), the same quantity with the same number, but not 10*12/L.
+
+- check: plausibleUnitConceptIds
+  table: MEASUREMENT
+  field: MEASUREMENT_CONCEPT_ID
+  concept_id: 3004410
+  status: by design
+  explanation: >-
+    The 8 HbA1c results are fractions in SDTM (unit 1, values 0.054 to 0.102), kept as collected with the unit
+    concept 'fraction'. DQD expects percent.
+
+- check: fkClass
+  table: DRUG_STRENGTH
+  field: INGREDIENT_CONCEPT_ID
+  status: vocabulary
+  explanation: >-
+    Athena's DRUG_STRENGTH file has 3,587 rows (0.12%) whose ingredient is of class Precise Ingredient. The table
+    is loaded as downloaded and no mapping of this build reads it.

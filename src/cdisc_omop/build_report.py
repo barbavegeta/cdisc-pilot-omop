@@ -2,7 +2,7 @@
 
 Reads the database built by `cdisc-omop dbt build`, dbt's run_results.json and the DQD summary written by
 R/run_dqd.R (data/derived/dqd/dqd_results.json), and writes reports/step4_build.md plus reports/step4/*.csv. Every failed DQD check must have an
-entry in config/dqd_explanations.yaml (matched on check name, table and field, '*' as a wildcard); an
+entry in config/dqd_explanations.yaml (matched on check name, table, field and, where given, concept; '*' as a wildcard); an
 unexplained failure stops the report, as an unexplained ADaM difference stops step 2.
 """
 
@@ -19,8 +19,8 @@ import yaml
 from .spec import _md
 
 CDM_TABLES = [
-    "person", "observation_period", "visit_occurrence", "condition_occurrence", "drug_exposure", "measurement",
-    "observation", "death", "location", "care_site", "fact_relationship", "episode", "episode_event",
+    "person", "observation_period", "visit_occurrence", "condition_occurrence", "procedure_occurrence", "drug_exposure",
+    "measurement", "observation", "death", "condition_era", "drug_era", "location", "care_site", "fact_relationship", "episode", "episode_event",
     "cdm_source", "metadata",
 ]
 
@@ -56,6 +56,26 @@ order by s.sdtm_domain
 """
 
 
+# How the reviewed crosswalks reached their targets: terms and the records that use them (no term text).
+CROSSWALK = """
+with used as (
+    select 'AE and MH terms (SNOMED)' as crosswalk, upper(aedecod) as term from sdtm.ae
+    union all select 'AE and MH terms (SNOMED)', upper(coalesce(mhdecod, mhterm)) from sdtm.mh
+    union all select 'CM drug names (RxNorm)', upper(coalesce(nullif(cmdecod, 'UNCODED'), cmtrt))
+    from sdtm.cm where cmstdtc is not null
+),
+targets as (
+    select 'AE and MH terms (SNOMED)' as crosswalk, upper(term) as term, method, note from ref.crosswalk_condition_terms
+    union all select 'CM drug names (RxNorm)', upper(term), method, note from ref.crosswalk_drug_terms
+)
+select u.crosswalk,
+       coalesce(t.method || case when t.note like 'broader%' then ', broader concept' else '' end, 'no crosswalk row') as method,
+       count(distinct u.term) as terms, count(*) as records
+from used as u left join targets as t using (crosswalk, term)
+group by 1, 2 order by 1, records desc
+"""
+
+
 # Why source records have no OMOP row (counts come from the query; rules from config/omop_mapping.yaml).
 NOT_LOADED = {
     "CM": "no start date (CMSTDTC empty)",
@@ -73,12 +93,14 @@ class Explanation:
     field: str
     status: str
     text: str
+    concept_id: int | None = None
 
     def matches(self, row: pd.Series) -> bool:
         def ok(pattern: str, value) -> bool:
             return pattern == "*" or str(pattern).lower() == str("" if pd.isna(value) else value).lower()
 
-        return ok(self.check, row.checkName) and ok(self.table, row.cdmTableName) and ok(self.field, row.cdmFieldName)
+        return ok(self.check, row.checkName) and ok(self.table, row.cdmTableName) and ok(self.field, row.cdmFieldName) and (
+            self.concept_id is None or (not pd.isna(row.get("conceptId")) and int(row.conceptId) == self.concept_id))
 
 
 def load_explanations(path: Path) -> list[Explanation]:
@@ -86,7 +108,7 @@ def load_explanations(path: Path) -> list[Explanation]:
         return []
     entries = yaml.safe_load(path.read_text(encoding="utf-8")) or []
     return [Explanation(e["check"], e.get("table", "*"), e.get("field", "*"), e["status"],
-                        " ".join(e["explanation"].split())) for e in entries]
+                        " ".join(e["explanation"].split()), e.get("concept_id")) for e in entries]
 
 
 def explain_failures(failed: pd.DataFrame, explanations: list[Explanation]) -> pd.DataFrame:
@@ -163,6 +185,7 @@ def build_report(conn: psycopg.Connection, repo: Path) -> Path:
     if len(unknown):
         raise SystemExit(f"SDTM records not loaded without a documented reason: {', '.join(unknown.sdtm_domain)}")
     coverage = query(conn, "select * from dq.dq_mapping_coverage order by omop_table, concept_field, sdtm_source")
+    crosswalk = query(conn, CROSSWALK)
     violations = query(conn, "select * from dq.dq_violation_summary order by severity, check_name, omop_table, sdtm_source")
     unmapped = query(conn, "select * from dq.dq_unmapped_source_values order by omop_table, sdtm_source, records desc")
     tests = dbt_test_summary(repo / "dbt" / "target" / "run_results.json")
@@ -170,6 +193,7 @@ def build_report(conn: psycopg.Connection, repo: Path) -> Path:
     counts.to_csv(out_dir / "table_counts.csv", index=False)
     records.to_csv(out_dir / "sdtm_records.csv", index=False)
     coverage.to_csv(out_dir / "mapping_coverage.csv", index=False)
+    crosswalk.to_csv(out_dir / "crosswalk_methods.csv", index=False)
     violations.to_csv(out_dir / "date_checks.csv", index=False)
     tests.to_csv(out_dir / "dbt_tests.csv", index=False)
     unmapped_summary = unmapped.groupby(["omop_table", "sdtm_source"]).agg(
@@ -224,6 +248,10 @@ def build_report(conn: psycopg.Connection, repo: Path) -> Path:
         "",
         *_md(coverage, commas=True),
         "",
+        "How the terms mapped by text reached their concepts (C5). `review`: target chosen by hand.",
+        "",
+        *_md(crosswalk, commas=True),
+        "",
         "Unmapped source values by table and source (full list in the database, dq.dq_unmapped_source_values):",
         "",
         *_md(unmapped_summary, commas=True),
@@ -244,7 +272,8 @@ def build_report(conn: psycopg.Connection, repo: Path) -> Path:
         err = int((dqd.get("isError", pd.Series(0)) == 1).sum())
         lines += [
             f"{n:,} checks executed: {n - na - failed_n - err:,} passed, {failed_n:,} failed, {na:,} not applicable, "
-            f"{err:,} SQL errors. Every failure is explained in `config/dqd_explanations.yaml`.",
+            f"{err:,} SQL errors. " + (f"**{unexplained} failures have no explanation yet.**" if unexplained else
+                                        "Every failure is explained in `config/dqd_explanations.yaml`."),
             "",
             *(_md(failures, commas=True) if len(failures) else ["No failed checks."]),
             "",

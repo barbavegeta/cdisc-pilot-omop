@@ -63,14 +63,18 @@ concept_id,concept_name,vocabulary_id,concept_code,domain_id,concept_class_id,st
 40482840,Completion of clinical trial,SNOMED,443729008,Observation,Clinical Finding,S
 40480675,Does not meet eligibility criteria for clinical trial,SNOMED,444734003,Observation,Clinical Finding,S
 44811247,Lost to clinical trial follow-up,SNOMED,873211000000106,Observation,Clinical Finding,S
-4087907,Patient withdrawn from trial,SNOMED,185924006,Observation,Clinical Finding,S
+37470332,Withdrawn from clinical trial,SNOMED,1304234009,Observation,Clinical Finding,S
 32531,Treatment Regimen,Episode,OMOP4822256,Episode,Treatment,S
 1147127,condition_occurrence.condition_occurrence_id,CDM,CDM183,Metadata,Field,S
 1147165,observation.observation_id,CDM,CDM221,Metadata,Field,S
+1147082,procedure_occurrence.procedure_occurrence_id,CDM,CDM138,Metadata,Field,S
+1147138,measurement.measurement_id,CDM,CDM194,Metadata,Field,S
 1147094,drug_exposure.drug_exposure_id,CDM,CDM150,Metadata,Field,S
 1147314,person,CDM,CDM370,Metadata,Table,S
 756265,OMOP CDM Version 5.4.0,CDM,CDM v5.4.0,Metadata,CDM,S
 19,Condition,Domain,OMOP generated,Metadata,Domain,
+10,Procedure,Domain,OMOP generated,Metadata,Domain,
+21,Measurement,Domain,OMOP generated,Metadata,Domain,
 27,Observation,Domain,OMOP generated,Metadata,Domain,
 45754811,Causes (SNOMED),Relationship,OMOP generated,Metadata,Relationship,
 45754810,Caused by (SNOMED),Relationship,OMOP generated,Metadata,Relationship,

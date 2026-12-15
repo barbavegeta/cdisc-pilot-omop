@@ -1,5 +1,6 @@
 measure,value
 distinct preferred terms (AEDECOD) among ADaM TEAEs,230
-distinct standard condition concepts among OMOP TEAEs,0
-OMOP TEAE records on concept 0 (no standard concept),1126
-OMOP TEAE records,1126
+"distinct standard concepts for them, all OMOP tables",220
+ADaM TEAE records whose term maps to a broader concept (crosswalk review),56
+distinct standard concepts in condition_occurrence only,184
+ADaM TEAE records on concept 0 (no standard concept),2

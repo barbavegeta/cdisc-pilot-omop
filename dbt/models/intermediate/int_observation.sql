@@ -83,7 +83,8 @@ sc as (
 ),
 
 mh as (
-    select m.*, p.person_id, op.observation_period_start_date
+    -- the primary diagnosis records have no MHDECOD; their term is in MHTERM
+    select m.*, coalesce(m.mhdecod, m.mhterm) as term, p.person_id, op.observation_period_start_date
     from {{ ref('stg_sdtm__mh') }} as m
     inner join person as p using (usubjid)
     inner join period as op using (person_id)
@@ -95,12 +96,12 @@ mh_main as (
         "block": "4", "sub": "0", "usubjid": "m.usubjid", "person_id": "m.person_id",
         "observation_concept_id": "43054928", "observation_date": "m.observation_period_start_date",
         "observation_type_concept_id": "32809", "value_as_concept_id": "coalesce(t.concept_id, 0)",
-        "qualifier_source_value": "m.mhcat", "observation_source_value": "m.mhdecod",
+        "qualifier_source_value": "m.mhcat", "observation_source_value": "m.term",
         "visitnum": "m.visitnum", "visit_ref_date": dtc_date('m.mhdtc'),
         "lin_domain": "'MH'", "lin_seq_var": "'MHSEQ'", "lin_seq": "m.mhseq", "lin_dtc": "m.mhdtc"
     }) }}
     from mh as m
-    left join term_map as t on t.term = upper(m.mhdecod)
+    left join term_map as t on t.term = upper(m.term)
 ),
 
 -- 5. Medical history severity, linked to its MH record (C6, 3.10)
@@ -195,7 +196,7 @@ ds as (
         "block": "9", "sub": "0", "usubjid": "d.usubjid", "person_id": "p.person_id",
         "observation_concept_id": "coalesce(v.concept_id, 0)", "observation_date": dtc_date('d.dsstdtc'),
         "observation_type_concept_id": "32809",
-        "value_as_string": "case when v.concept_id = 4087907 then d.dsdecod end",
+        "value_as_string": "case when v.concept_id = 37470332 then d.dsdecod end",
         "observation_source_value": "d.dsdecod", "observation_source_concept_id": "coalesce(c.concept_id, 0)",
         "value_source_value": "d.dsterm", "visitnum": "d.visitnum", "visit_ref_date": dtc_date('d.dsstdtc'),
         "lin_domain": "'DS'", "lin_seq_var": "'DSSEQ'", "lin_seq": "d.dsseq", "lin_start_dtc": "d.dsstdtc"
@@ -250,10 +251,14 @@ select
     case
         when n.parent_table = 'observation' then parent_obs.observation_id
         when n.parent_table = 'condition_occurrence' then parent_cond.condition_occurrence_id
+        when n.parent_table = 'procedure_occurrence' then parent_proc.procedure_occurrence_id
+        when n.parent_table = 'measurement' then parent_meas.measurement_id
     end as observation_event_id,
     case
         when n.parent_table = 'observation' then 1147165
         when n.parent_table = 'condition_occurrence' then 1147127
+        when n.parent_table = 'procedure_occurrence' then 1147082
+        when n.parent_table = 'measurement' then 1147138
     end as obs_event_field_concept_id
 from numbered as n
 left join numbered as parent_obs
@@ -266,4 +271,13 @@ left join {{ ref('int_condition_occurrence') }} as parent_cond
     on n.parent_table = 'condition_occurrence'
    and parent_cond.usubjid = n.usubjid
    and parent_cond.aeseq = n.parent_seq
+left join {{ ref('int_procedure_occurrence') }} as parent_proc
+    on n.parent_table = 'procedure_occurrence'
+   and parent_proc.usubjid = n.usubjid
+   and parent_proc.aeseq = n.parent_seq
+left join {{ ref('int_measurement') }} as parent_meas
+    on n.parent_table = 'measurement'
+   and parent_meas.block = 4
+   and parent_meas.usubjid = n.usubjid
+   and parent_meas.lin_seq = n.parent_seq
 {{ visit_lookup('n', 'coalesce(n.visit_ref_date, n.observation_date)') }}

@@ -81,18 +81,17 @@ def _load_sdtm(args: argparse.Namespace) -> None:
 
 def _vocab(args: argparse.Namespace) -> None:
     from .db import connect
-    from .vocab import extract, load
+    from .vocab import extract_all, load
 
-    vocab_dir = args.dir
     if args.zip:
-        vocab_dir = extract(args.zip, args.dir)
-        print(f"extracted {args.zip} -> {vocab_dir}")
+        extract_all(args.zip, args.dir)
+        print(f"extracted {len(args.zip)} Athena zip(s) -> {args.dir}")
     with connect() as conn:
-        info = load(conn, vocab_dir, force=args.force)
+        info = load(conn, args.dir, force=args.force)
     if info["skipped"]:
         print(f"vocabulary {info['release']} already loaded (same files); use --force to reload")
     else:
-        print(f"loaded vocabulary {info['release']}: " + ", ".join(f"{k} {v:,}" for k, v in info["rows"].items()))
+        print(f"loaded vocabulary {info['release']} from {info['bundles']} bundle(s): " + ", ".join(f"{k} {v:,}" for k, v in info["rows"].items()))
 
 
 def _vocab_stub(args: argparse.Namespace) -> None:
@@ -101,8 +100,23 @@ def _vocab_stub(args: argparse.Namespace) -> None:
     from .vocab_stub import load_stub
 
     with connect() as conn:
-        info = load_stub(conn, load_spec(args.spec))
-    print(f"loaded stub vocabulary: {info['concepts']} fixed concepts (no term matching possible)")
+        info = load_stub(conn, load_spec(args.spec), REPO / "dbt" / "seeds")
+    print(f"loaded stub vocabulary: {info['concepts']} concepts (specification and crosswalk seeds)")
+
+
+def _crosswalk(args: argparse.Namespace) -> None:
+    from .crosswalk import build, write_seeds
+    from .db import connect
+
+    with connect() as conn:
+        seeds = build(conn, args.review)
+    write_seeds(seeds, args.seeds)
+    for name, df in seeds.items():
+        print(f"{name}: {len(df)} rows, {int((df.concept_id != 0).sum())} with a concept")
+        if "method" in df.columns:
+            print("  " + ", ".join(f"{k} {v}" for k, v in df.method.value_counts().items()))
+            for term in df.loc[df.method == "unmatched", "term"]:
+                print(f"  needs a review entry: {term}")
 
 
 def _build_report(args: argparse.Namespace) -> None:
@@ -169,7 +183,8 @@ def main(argv: list[str] | None = None) -> None:
     ls.set_defaults(func=_load_sdtm)
 
     v = sub.add_parser("vocab", help="step 4: load the Athena vocabulary (zip or folder) into schema vocab")
-    v.add_argument("--zip", type=Path, help="Athena download (.zip); extracted into --dir first")
+    v.add_argument("--zip", type=Path, nargs="+",
+                   help="Athena download(s) of one release (.zip); extracted into --dir first")
     v.add_argument("--dir", type=Path, default=REPO / "data" / "vocab")
     v.add_argument("--force", action="store_true", help="reload even if the same release is loaded")
     v.set_defaults(func=_vocab)
@@ -177,6 +192,11 @@ def main(argv: list[str] | None = None) -> None:
     vs = sub.add_parser("vocab-stub", help="load a stub vocabulary of the spec's fixed concepts (CI)")
     vs.add_argument("--spec", type=Path, default=REPO / "config" / "omop_mapping.yaml")
     vs.set_defaults(func=_vocab_stub)
+
+    x = sub.add_parser("crosswalk", help="step 4: match AE, MH, CM and LB terms to concepts; writes the dbt crosswalk seeds")
+    x.add_argument("--review", type=Path, default=REPO / "config" / "crosswalk_review")
+    x.add_argument("--seeds", type=Path, default=REPO / "dbt" / "seeds")
+    x.set_defaults(func=_crosswalk)
 
     r = sub.add_parser("build-report", help="step 4 report: build counts, coverage, date checks, dbt tests, DQD")
     r.set_defaults(func=_build_report)

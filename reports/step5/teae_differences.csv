@@ -1,2 +1,3 @@
 analysis,cause,subjects,subjects_with_teae,teae_records,records_flag_differs,explanation
-OMOP,arm,12,7,15,0,"actual arm differs: ADaM sets TRT01A = TRT01P (define.xml: no difference between actual and randomised treatment); OMOP's actual-arm observation carries SDTM ACTARM, Low Dose for subjects randomised to High Dose whose only exposure was the 54 mg titration dose"
+OMOP,arm,12,7,10,0,"actual arm differs: ADaM sets TRT01A = TRT01P (define.xml: no difference between actual and randomised treatment); OMOP's actual-arm observation carries SDTM ACTARM, Low Dose for subjects randomised to High Dose whose only exposure was the 54 mg titration dose"
+OMOP,domain,19,19,0,289,"AE term mapped to a standard concept outside the Condition domain, so it is not in condition_occurrence"

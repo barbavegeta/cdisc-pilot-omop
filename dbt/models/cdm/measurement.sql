@@ -1,4 +1,4 @@
--- measurement <- LB, VS, QS (3.13 to 3.15).
+-- measurement <- LB, VS, QS, and AE terms in the Measurement domain (C5).
 {{ cdm_project('measurement', ref('int_measurement'), [
     'measurement_id', 'person_id', 'measurement_concept_id', 'measurement_date', 'measurement_datetime',
     'measurement_type_concept_id', 'operator_concept_id', 'value_as_number', 'value_as_concept_id',

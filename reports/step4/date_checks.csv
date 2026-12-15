@@ -1,6 +1,7 @@
 check_name,severity,omop_table,sdtm_source,records,persons
-starts before observation period,warn,condition_occurrence,AE,27,19
+starts before observation period,warn,condition_occurrence,AE,26,18
 starts before observation period,warn,drug_exposure,CM,6013,201
+starts before observation period,warn,observation,AE,1,1
 starts before observation period,warn,observation,AE AEOUT,27,19
 starts before observation period,warn,observation,AE AEREL,27,19
 starts before observation period,warn,observation,AE AESER,27,19

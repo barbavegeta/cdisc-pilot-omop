@@ -2,6 +2,7 @@
 -- from, so each row traces to its source record and every completed (imputed) date can be identified.
 {%- set sources = [
     ('condition_occurrence', 'condition_occurrence_id', 'int_condition_occurrence'),
+    ('procedure_occurrence', 'procedure_occurrence_id', 'int_procedure_occurrence'),
     ('observation', 'observation_id', 'int_observation'),
     ('measurement', 'measurement_id', 'int_measurement'),
     ('drug_exposure', 'drug_exposure_id', 'int_drug_exposure'),

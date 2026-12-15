@@ -2,6 +2,7 @@
 -- (tests fail); 'warn': a documented property of the source or of a convention, counted in the report.
 {%- set events = [
     ('condition_occurrence', 'condition_occurrence_id', 'condition_start_date', 'condition_end_date'),
+    ('procedure_occurrence', 'procedure_occurrence_id', 'procedure_date', 'procedure_end_date'),
     ('drug_exposure', 'drug_exposure_id', 'drug_exposure_start_date', 'drug_exposure_end_date'),
     ('measurement', 'measurement_id', 'measurement_date', 'measurement_date'),
     ('observation', 'observation_id', 'observation_date', 'observation_date'),

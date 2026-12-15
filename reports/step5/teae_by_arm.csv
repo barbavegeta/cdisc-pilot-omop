@@ -2,9 +2,9 @@ analysis,arm,subjects,subjects_with_teae,pct,teae_records
 ADaM (ADAE),Placebo,86,65,75.6,281
 ADaM (ADAE),Xanomeline Low Dose,84,77,91.7,412
 ADaM (ADAE),Xanomeline High Dose,84,76,90.5,433
-OMOP,Placebo,86,65,75.6,281
-OMOP,Xanomeline Low Dose,96,84,87.5,427
-OMOP,Xanomeline High Dose,72,69,95.8,418
+OMOP,Placebo,86,60,69.8,225
+OMOP,Xanomeline Low Dose,96,75,78.1,308
+OMOP,Xanomeline High Dose,72,64,88.9,304
 OMOP + ADaM rules,Placebo,86,65,75.6,281
 OMOP + ADaM rules,Xanomeline Low Dose,84,77,91.7,412
 OMOP + ADaM rules,Xanomeline High Dose,84,76,90.5,433

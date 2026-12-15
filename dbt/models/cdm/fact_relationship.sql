@@ -5,11 +5,18 @@ with rel as (
 
 ae as (
     select r.relid, r.usubjid,
-           coalesce(c.condition_occurrence_id, o.observation_id) as fact_id,
-           case when c.condition_occurrence_id is not null then 19 else 27 end as domain_concept_id
+           coalesce(c.condition_occurrence_id, o.observation_id, p.procedure_occurrence_id, m.measurement_id) as fact_id,
+           case
+               when c.condition_occurrence_id is not null then 19
+               when o.observation_id is not null then 27
+               when p.procedure_occurrence_id is not null then 10
+               else 21
+           end as domain_concept_id
     from rel as r
     left join {{ ref('int_condition_occurrence') }} as c on c.usubjid = r.usubjid and c.aeseq = r.seq
     left join {{ ref('int_observation') }} as o on o.block = 7 and o.usubjid = r.usubjid and o.lin_seq = r.seq
+    left join {{ ref('int_procedure_occurrence') }} as p on p.usubjid = r.usubjid and p.aeseq = r.seq
+    left join {{ ref('int_measurement') }} as m on m.block = 4 and m.usubjid = r.usubjid and m.lin_seq = r.seq
     where r.rdomain = 'AE'
 ),
 

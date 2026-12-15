@@ -1,0 +1,10 @@
+crosswalk,method,terms,records
+AE and MH terms (SNOMED),name,213,1535
+AE and MH terms (SNOMED),synonym,151,743
+AE and MH terms (SNOMED),review,216,617
+AE and MH terms (SNOMED),"review, broader concept",35,112
+AE and MH terms (SNOMED),review: no concept fits,1,2
+CM drug names (RxNorm),review,91,2928
+CM drug names (RxNorm),brand or salt,126,2375
+CM drug names (RxNorm),name,75,2088
+CM drug names (RxNorm),review: no concept fits,12,98

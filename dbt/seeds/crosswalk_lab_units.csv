@@ -1,1 +1,12 @@
-unit,concept_id,note
+unit,concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,note
+1,720868,fraction,Unit,UCUM,Unit,S,{fraction},used for HCT and HBA1C only
+GI/L,9444,billion per liter,Unit,UCUM,Unit,S,10*9/L,
+TI/L,8734,trillion per liter,Unit,UCUM,Unit,S,10*12/L,
+U/L,8645,unit per liter,Unit,UCUM,Unit,S,[U]/L,
+fL,8583,femtoliter,Unit,UCUM,Unit,S,fL,
+fmol(Fe),9498,femtomole,Unit,UCUM,Unit,S,fmol,UCUM has no suffix for the iron basis
+g/L,8636,gram per liter,Unit,UCUM,Unit,S,g/L,
+mU/L,44777578,milliunit per liter,Unit,UCUM,Unit,S,10*-3.[U]/L,
+mmol/L,8753,millimole per liter,Unit,UCUM,Unit,S,mmol/L,
+pmol/L,8729,picomole per liter,Unit,UCUM,Unit,S,pmol/L,
+umol/L,8749,micromole per liter,Unit,UCUM,Unit,S,umol/L,

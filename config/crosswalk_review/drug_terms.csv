@@ -1,0 +1,104 @@
+term,concept_name,note
+ACETYLSALICYLIC ACID,aspirin,
+ACUPRIL,quinapril,misspelling of ACCUPRIL
+ALOE VERA,Aloe vera preparation,
+ALOES,Aloe vera preparation,
+ANACIN,aspirin / caffeine Oral Tablet,combination product: clinical drug form with all its ingredients
+ANTI-OXIDANT,,no ingredient named
+ANTIHISTAMINES FOR SYSTEMIC USE,,no ingredient named
+ASA,aspirin,
+ASPIRIN (E.C.),aspirin,
+AUGMENTIN,amoxicillin / clavulanate Oral Tablet,combination product: clinical drug form with all its ingredients
+B COMPLEX,vitamin B complex,
+BACTRIM,sulfamethoxazole / trimethoprim Oral Tablet,combination product: clinical drug form with all its ingredients
+BETACAROTENE,beta carotene,
+BROMATANE DX,brompheniramine / dextromethorphan / pseudoephedrine Oral Solution,combination product: clinical drug form with all its ingredients
+CALAMINE LOTION,calamine,
+CALCIUM MAGNESIUM,Calcium / Magnesium Oral Tablet,combination product: clinical drug form with all its ingredients
+CENTRAL-VITE,Multivitamin preparation,multi-ingredient brand
+CENTRUM,Multivitamin preparation,multi-ingredient brand
+CENTRUM SILVER,Multivitamin preparation,multi-ingredient brand
+"CHARCOAL, ACTIVATED",activated charcoal,
+CHLORAL HYDRATE,trichloroacetaldehyde,
+COD-LIVER OIL,cod liver oil,
+CORICIDIN D,acetaminophen / chlorpheniramine / phenylpropanolamine Oral Tablet,combination product: clinical drug form with all its ingredients
+"CORTICOSTEROIDS, DERMATOLOGICAL PREPARATIONS",,no ingredient named
+DHEA,prasterone,
+DIPROLENE CREAM,betamethasone,
+DOXAZOSIN MESILATE,doxazosin,
+DYAZIDE,hydrochlorothiazide / triamterene Oral Capsule,combination product: clinical drug form with all its ingredients
+ESTROGEN NOS,estrogens,unspecified estrogen
+ESTROGENS CONJUGATED,"estrogens, conjugated (USP)",
+EUCERIN CREME,,"cosmetic emollient, no active ingredient"
+EXCEDRIN,acetaminophen / aspirin / caffeine Oral Tablet,combination product: clinical drug form with all its ingredients
+"FIBRE, DIETARY",,no ingredient named
+GARAMYCIN OPHTHALMIC,gentamicin,
+GARLIC,garlic preparation,
+GENERAL ANESTHESIA,,no ingredient named
+GINKGO BILOBA,Ginkgo biloba extract,
+GINSENG,ginseng preparation,
+GUAIFENEX,guaifenesin / phenylephrine / phenylpropanolamine Oral Solution,several Guaifenex products exist; composition assumed
+HALOTUSSIN-DM,dextromethorphan / guaifenesin Oral Solution,combination product: clinical drug form with all its ingredients
+HERBAL PREPARATION,,no ingredient named
+HOMEOPATIC PREPARATION,,no ingredient named
+HYDROCHLOROTHIAZIDE WITH TRIAMTERENE,hydrochlorothiazide / triamterene Oral Tablet,combination product: clinical drug form with all its ingredients
+HYDROCODONE W/APAP,acetaminophen / hydrocodone Oral Tablet,combination product: clinical drug form with all its ingredients
+"HYDROCORTISONE, TOPICAL",hydrocortisone,
+IMODIUM A-D,loperamide,
+INFLUENZA VIRUS VACCINE,,no unspecified influenza vaccine in RxNorm; CVX is not loaded
+LANACANE,benzethonium / benzocaine Topical Cream,combination product: clinical drug form with all its ingredients
+LEUPRORELIN ACETATE,leuprolide,
+LEVOXINE,levothyroxine,
+LOMOTIL,atropine / diphenoxylate Oral Tablet,combination product: clinical drug form with all its ingredients
+MAXZIDE,hydrochlorothiazide / triamterene Oral Tablet,combination product: clinical drug form with all its ingredients
+MEDROL DOSEPAK,methylprednisolone,
+MILK OF MAGNESIA,magnesium hydroxide,
+MINERALS NOS,,no ingredient named
+MULTIVIT,Multivitamin preparation,
+MULTIVIT B,vitamin B complex,
+MULTIVITAMIN,Multivitamin preparation,
+MULTIVITAMINS,Multivitamin preparation,
+MYLANTA,aluminum hydroxide / magnesium hydroxide / simethicone Oral Suspension,combination product: clinical drug form with all its ingredients
+NASAL SPRAY,,no ingredient named
+NEOSPORIN /USA/,bacitracin / neomycin / polymyxin B Topical Ointment,combination product: clinical drug form with all its ingredients
+NITRO PATCH,nitroglycerin,
+OCUVITE,Multivitamin preparation,multi-ingredient brand
+OS-CAL,calcium carbonate,the plain product
+PAPAYA,papain,active enzyme of papaya tablets
+PEPCID AC,famotidine,
+PERDIEM,psyllium,one Perdiem product also contains senna
+PERI-COLACE,casanthranol / docusate Oral Capsule,combination product: clinical drug form with all its ingredients
+PERTUSSIN SYRUP,,composition not established
+POLYSPORIN,bacitracin / polymyxin B Topical Ointment,combination product: clinical drug form with all its ingredients
+POLYSPORIN OINTMENT,bacitracin / polymyxin B Topical Ointment,combination product: clinical drug form with all its ingredients
+PREMARIN VAGINAL CREAM,"estrogens, conjugated (USP)",
+PREMPHASE,"estrogens, conjugated (USP) / medroxyprogesterone Oral Tablet",combination product: clinical drug form with all its ingredients; phased product
+PREMPRO,"estrogens, conjugated (USP) / medroxyprogesterone Oral Tablet",combination product: clinical drug form with all its ingredients
+PRENATAL,Multivitamin preparation,
+PREPARATION H,phenylephrine / shark liver oil Rectal Ointment,combination product: clinical drug form with all its ingredients
+PROMETHAZINE HCL W/CODEINE,codeine / promethazine Oral Solution,combination product: clinical drug form with all its ingredients
+PSEUDO-CHLOR,chlorpheniramine / pseudoephedrine Oral Capsule,combination product: clinical drug form with all its ingredients
+PSYLLIUM HYDROPHILIC MUCILLOID,psyllium,
+QUINAMM,quinine,
+ROBITUSSIN,guaifenesin,
+ROBITUSSIN A-C,codeine / guaifenesin Oral Solution,combination product: clinical drug form with all its ingredients
+ROBITUSSIN-DM,dextromethorphan / guaifenesin Oral Solution,combination product: clinical drug form with all its ingredients
+SALBUTAMOL SULFATE,albuterol,
+SIMETICONE,simethicone,
+SINEMET,carbidopa / levodopa Oral Tablet,combination product: clinical drug form with all its ingredients
+STRESSTABS,Multivitamin preparation,multi-ingredient brand
+TEARS NATURALE,dextran 70 / hypromellose Ophthalmic Solution,combination product: clinical drug form with all its ingredients
+TERAZOL,terconazole,"replaces RxNorm's brand link to terazosin: vaginal route, so terconazole"
+THERAGRAN-M,Multivitamin preparation,multi-ingredient brand
+TRILISATE,choline / magnesium salicylate Oral Tablet,combination product: clinical drug form with all its ingredients
+TYLENOL EXTRA STRENGTH,acetaminophen,
+TYLENOL SINUS,acetaminophen / pseudoephedrine Oral Tablet,combination product: clinical drug form with all its ingredients
+TYLENOL W/CODEINE NO. 3,acetaminophen / codeine Oral Tablet,combination product: clinical drug form with all its ingredients
+TYLENOL W/CODEINE NO. 4,acetaminophen / codeine Oral Tablet,combination product: clinical drug form with all its ingredients
+VICKS FORMULA 44D,dextromethorphan / pseudoephedrine Oral Solution,combination product: clinical drug form with all its ingredients
+VITAMIN B,vitamin B complex,unspecified B vitamin
+VITAMIN C,ascorbic acid,
+VITAMINS,Multivitamin preparation,unspecified vitamins
+VITAMINS WITH MINERALS,Multivitamin preparation,
+ZEPHREX,guaifenesin / pseudoephedrine Oral Tablet,combination product: clinical drug form with all its ingredients
+ZESTORETIC,hydrochlorothiazide / lisinopril Oral Tablet,combination product: clinical drug form with all its ingredients

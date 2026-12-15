@@ -1,0 +1,5 @@
+omop_table,teae_records,subjects,preferred_terms,application_site_records
+condition_occurrence,837,199,187,6
+observation,273,102,31,229
+procedure_occurrence,9,9,8,0
+measurement,7,5,4,0

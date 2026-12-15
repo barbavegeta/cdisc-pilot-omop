@@ -1,0 +1,12 @@
+unit,ucum_code,note
+1,{fraction},used for HCT and HBA1C only
+GI/L,10*9/L,
+TI/L,10*12/L,
+U/L,[U]/L,
+fL,fL,
+fmol(Fe),fmol,UCUM has no suffix for the iron basis
+g/L,g/L,
+mU/L,10*-3.[U]/L,
+mmol/L,mmol/L,
+pmol/L,pmol/L,
+umol/L,umol/L,

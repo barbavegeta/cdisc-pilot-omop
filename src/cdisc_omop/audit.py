@@ -104,7 +104,7 @@ left join arm as a on a.person_id = p.person_id
 left join products as pr on pr.person_id = p.person_id
 """
 
-# AE records in OMOP: condition_occurrence, plus AE records whose term maps to an Observation-domain concept.
+# AE records in OMOP: the table follows the domain of the term's standard concept (C5).
 OMOP_AE = """
 select 'condition_occurrence' as omop_table, l.usubjid, l.seq as aeseq, co.condition_start_date as start_date,
        co.condition_concept_id as concept_id, l.start_dtc
@@ -116,6 +116,17 @@ select 'observation', l.usubjid, l.seq, o.observation_date, o.observation_concep
 from cdm.observation as o
 inner join lineage.record_lineage as l on l.omop_table = 'observation' and l.omop_id = o.observation_id
 where l.sdtm_domain = 'AE' and l.derived_from is null
+union all
+select 'procedure_occurrence', l.usubjid, l.seq, po.procedure_date, po.procedure_concept_id, l.start_dtc
+from cdm.procedure_occurrence as po
+inner join lineage.record_lineage as l
+    on l.omop_table = 'procedure_occurrence' and l.omop_id = po.procedure_occurrence_id
+where l.sdtm_domain = 'AE'
+union all
+select 'measurement', l.usubjid, l.seq, m.measurement_date, m.measurement_concept_id, l.start_dtc
+from cdm.measurement as m
+inner join lineage.record_lineage as l on l.omop_table = 'measurement' and l.omop_id = m.measurement_id
+where l.sdtm_domain = 'AE'
 """
 
 OMOP_ACTOT = f"""
@@ -141,6 +152,7 @@ with main as (
            case when observation_concept_id = 43054928 then value_as_concept_id else observation_concept_id end
     from cdm.observation
     union all select 'person', person_id, gender_concept_id from cdm.person
+    union all select 'procedure_occurrence', procedure_occurrence_id, procedure_concept_id from cdm.procedure_occurrence
     union all select 'visit_occurrence', visit_occurrence_id, visit_concept_id from cdm.visit_occurrence
 )
 select l.sdtm_domain, l.omop_table, count(*) as omop_rows,
@@ -155,7 +167,8 @@ order by l.sdtm_domain, l.omop_table
 CONCEPT_FIELD = {
     "condition_occurrence": "condition_concept_id", "death": "cause_concept_id", "drug_exposure": "drug_concept_id",
     "episode": "episode_concept_id", "measurement": "measurement_concept_id",
-    "observation": "observation_concept_id (value_as_concept_id for medical history)", "person": "gender_concept_id", "visit_occurrence": "visit_concept_id",
+    "observation": "observation_concept_id (value_as_concept_id for medical history)", "person": "gender_concept_id",
+    "procedure_occurrence": "procedure_concept_id", "visit_occurrence": "visit_concept_id",
 }
 
 
@@ -193,7 +206,7 @@ def teae_cause(r: pd.Series, te_col: str, start_col: str) -> str:
         return ""
     if not r.safety_ok:
         return "population"
-    if r.omop_table == "observation" and te_col == "te_omop":
+    if r.omop_table != "condition_occurrence" and te_col == "te_omop":
         return "domain"
     if pd.isna(r.TRTSDT) or pd.isna(r.index_date) or r.TRTSDT != r.index_date:
         return "index"
@@ -227,7 +240,8 @@ def incidence(subjects: pd.DataFrame, arm_col: str, records: pd.DataFrame, te_co
     return pd.DataFrame(rows)
 
 
-def teae_audit(adsl: pd.DataFrame, adae: pd.DataFrame, subj: pd.DataFrame, omop_ae: pd.DataFrame):
+def teae_audit(adsl: pd.DataFrame, adae: pd.DataFrame, subj: pd.DataFrame, omop_ae: pd.DataFrame,
+               broader: set[str] = frozenset()):
     rec = adae.merge(omop_ae, on=["USUBJID", "AESEQ"], how="outer", indicator=True)
     missing = rec[rec._merge != "both"]
     if len(missing):
@@ -289,15 +303,23 @@ def teae_audit(adsl: pd.DataFrame, adae: pd.DataFrame, subj: pd.DataFrame, omop_
 
     te_adam_rec = rec[rec.te_adam]
     te_omop_rec = rec[rec.te_omop]
+    by_table = te_adam_rec.assign(
+        site=te_adam_rec.AEDECOD.str.upper().str.startswith("APPLICATION SITE")).groupby("omop_table").agg(
+        teae_records=("AESEQ", "size"), subjects=("USUBJID", "nunique"), preferred_terms=("AEDECOD", "nunique"),
+        application_site_records=("site", "sum")).reset_index().sort_values("teae_records", ascending=False)
+    to_broader = te_adam_rec.AEDECOD.str.upper().isin(broader)
     terms = pd.DataFrame([
         {"measure": "distinct preferred terms (AEDECOD) among ADaM TEAEs", "value": te_adam_rec.AEDECOD.nunique()},
-        {"measure": "distinct standard condition concepts among OMOP TEAEs",
+        {"measure": "distinct standard concepts for them, all OMOP tables",
+         "value": te_adam_rec.loc[te_adam_rec.concept_id != 0, "concept_id"].nunique()},
+        {"measure": "ADaM TEAE records whose term maps to a broader concept (crosswalk review)",
+         "value": int(to_broader.sum())},
+        {"measure": "distinct standard concepts in condition_occurrence only",
          "value": te_omop_rec.loc[te_omop_rec.concept_id != 0, "concept_id"].nunique()},
-        {"measure": "OMOP TEAE records on concept 0 (no standard concept)",
-         "value": int((te_omop_rec.concept_id == 0).sum())},
-        {"measure": "OMOP TEAE records", "value": len(te_omop_rec)},
+        {"measure": "ADaM TEAE records on concept 0 (no standard concept)",
+         "value": int((te_adam_rec.concept_id == 0).sum())},
     ])
-    return rec, by_arm, diffs, terms
+    return rec, by_arm, diffs, terms, by_table
 
 
 # ---------------------------------------------------------------------------------------------------- ADAS-Cog
@@ -451,7 +473,9 @@ def run_audit(conn: psycopg.Connection, repo: Path) -> Path:
     adq = read_adam(repo, "adqsadas", ["USUBJID", "PARAMCD", "AVISIT", "ANL01FL", "EFFFL", "DTYPE", "TRTP", "AVAL",
                                        "BASE", "CHG", "VISIT"])
 
-    ae_rec, teae_by_arm, teae_diffs, teae_terms = teae_audit(adsl, adae, subj, omop_ae)
+    broader = set(query(conn, "select upper(term) as term from ref.crosswalk_condition_terms "
+                              "where note like 'broader%'").term)
+    ae_rec, teae_by_arm, teae_diffs, teae_terms, teae_tables = teae_audit(adsl, adae, subj, omop_ae, broader)
     adas_cmp, adas_by_arm, adas_diffs = adas_audit(adsl, adq, subj, actot)
 
     records.to_csv(out_dir / "records_by_domain.csv", index=False)
@@ -460,6 +484,7 @@ def run_audit(conn: psycopg.Connection, repo: Path) -> Path:
     teae_by_arm.to_csv(out_dir / "teae_by_arm.csv", index=False)
     teae_diffs.to_csv(out_dir / "teae_differences.csv", index=False)
     teae_terms.to_csv(out_dir / "teae_terms.csv", index=False)
+    teae_tables.to_csv(out_dir / "teae_by_omop_table.csv", index=False)
     adas_by_arm.to_csv(out_dir / "adas_week24_by_arm.csv", index=False)
     adas_diffs.to_csv(out_dir / "adas_differences.csv", index=False)
     ae_rec.drop(columns=["_merge"]).to_csv(rec_dir / "teae_records.csv", index=False)
@@ -467,9 +492,9 @@ def run_audit(conn: psycopg.Connection, repo: Path) -> Path:
 
     unexplained = int(teae_diffs.cause.str.contains("UNEXPLAINED").sum() + adas_diffs.cause.str.contains("UNEXPLAINED").sum())
 
-    lines = report_lines(vocab_source, records, concepts, fields, teae_by_arm, teae_diffs, teae_terms, adas_by_arm,
-                         adas_diffs)
-    lines += conclusion(fields, teae_by_arm, teae_diffs, adas_by_arm, adas_diffs, adas_cmp)
+    lines = report_lines(vocab_source, records, concepts, fields, teae_by_arm, teae_diffs, teae_terms, teae_tables,
+                         adas_by_arm, adas_diffs)
+    lines += conclusion(fields, teae_by_arm, teae_diffs, teae_tables, adas_by_arm, adas_diffs, adas_cmp)
     out = repo / "reports" / "step5_information_loss.md"
     out.write_text("\n".join(lines), encoding="utf-8")
     if unexplained:
@@ -478,8 +503,8 @@ def run_audit(conn: psycopg.Connection, repo: Path) -> Path:
     return out
 
 
-def report_lines(vocab_source, records, concepts, fields, teae_by_arm, teae_diffs, teae_terms, adas_by_arm,
-                 adas_diffs) -> list[str]:
+def report_lines(vocab_source, records, concepts, fields, teae_by_arm, teae_diffs, teae_terms, teae_tables,
+                 adas_by_arm, adas_diffs) -> list[str]:
     lines = [
         "# Step 5: information-loss audit",
         "",
@@ -529,6 +554,10 @@ def report_lines(vocab_source, records, concepts, fields, teae_by_arm, teae_diff
         "",
         *(_md(teae_diffs, commas=True) if len(teae_diffs) else ["None."]),
         "",
+        "Where the ADaM's treatment-emergent records are in OMOP (the table follows the domain of the concept):",
+        "",
+        *_md(teae_tables, commas=True),
+        "",
         "Term level:",
         "",
         *_md(teae_terms, commas=True),
@@ -555,7 +584,7 @@ def _same_rows(by_arm: pd.DataFrame, a: str, b: str, cols: list[str]) -> bool:
     return x.equals(y)
 
 
-def conclusion(fields, teae_by_arm, teae_diffs, adas_by_arm, adas_diffs, adas_cmp) -> list[str]:
+def conclusion(fields, teae_by_arm, teae_diffs, teae_tables, adas_by_arm, adas_diffs, adas_cmp) -> list[str]:
     """Section 6, written from the result tables so that every number in it comes from this run."""
     def diff(df, analysis, cause, col="subjects"):
         r = df[(df.analysis == analysis) & (df.cause == cause)]
@@ -577,6 +606,18 @@ def conclusion(fields, teae_by_arm, teae_diffs, adas_by_arm, adas_diffs, adas_cm
     no_home = int(fields["no home"].sum())
     ns = lambda d: ", ".join(f"{int(d.loc[a, 'n'])}" for a in ARMS)  # noqa: E731
     low = "Xanomeline Low Dose"
+    outside = teae_tables[teae_tables.omop_table != "condition_occurrence"]
+    out_n, all_n, site_n = int(outside.teae_records.sum()), int(teae_tables.teae_records.sum()), int(outside.application_site_records.sum())
+    te = {a: teae_by_arm[teae_by_arm.analysis == a].set_index("arm") for a in ("ADaM (ADAE)", "OMOP")}
+    pcts = lambda a: ", ".join(f"{te[a].loc[x, 'pct']:.1f}%" for x in ARMS)  # noqa: E731
+    domain = [] if not out_n else [
+        "OMOP files a record under the domain of its standard concept, and SNOMED in OMOP puts many complaints "
+        f"outside the Condition domain. Of the {all_n:,} treatment-emergent records, {out_n} are in other tables "
+        f"({site_n} of them application site reactions, the events a skin patch is expected to cause). A query of "
+        f"condition_occurrence alone misses them, and with the arm change below it reports incidences of {pcts('OMOP')} "
+        f"(placebo, low dose, high dose) against {pcts('ADaM (ADAE)')} in the ADaM.",
+        "",
+    ]
 
     if teae_exact and adas_exact:
         reproduced = ("With the ADaM rules re-applied to OMOP data, both analyses reproduce the ADaM subject for "
@@ -591,8 +632,9 @@ def conclusion(fields, teae_by_arm, teae_diffs, adas_by_arm, adas_diffs, adas_cm
         "Records survive the conversion almost whole. The records left out follow written rules (section 1), and "
         "the dates and results behind both analyses are intact. " + reproduced,
         "",
+        *domain,
         "The analysis metadata does not travel. A researcher who queries OMOP the obvious way gets different "
-        f"answers. For adverse events, the actual-arm observation carries SDTM ACTARM, which places {moved} subjects "
+        f"answers. For the treatment arms, the actual-arm observation carries SDTM ACTARM, which places {moved} subjects "
         f"randomised to High Dose ({moved_te} of them with a TEAE) in Low Dose because they only received the 54 mg "
         "titration dose; the ADaM keeps every subject in the randomised arm by definition. For ADAS-Cog, the visit "
         f"labelled WEEK 24 holds a result for {int(omop.n.sum())} of the {int(adam.n.sum())} efficacy subjects. "
@@ -605,7 +647,7 @@ def conclusion(fields, teae_by_arm, teae_diffs, adas_by_arm, adas_diffs, adas_cm
         "",
         "A researcher can rely on the OMOP version for who took part and for what was recorded about them, with "
         "its dates and values. It cannot deliver the pre-specified results unless the analysis rules travel "
-        "with it: the arm definition (randomised or received), the treatment-emergent rule and its date imputation, "
+        "with it: the list of tables that hold adverse events, the arm definition (randomised or received), the treatment-emergent rule and its date imputation, "
         "the visit windows with their target days, the baseline definition and the handling of missing visits. "
         "The build keeps part of it: populations become cohorts, and the lineage table holds the original date "
         "strings. The windows and the arm convention are written down in the SAP and the define.xml, outside the "
