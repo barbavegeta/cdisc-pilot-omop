@@ -3,8 +3,8 @@
 # before Athena releases it; not_in_omop = no OMOP vocabulary exists for it; missing = the vocabulary exists
 # but has no concept for (some of) the source content.
 # source_vars: DATASET.VARIABLE the inventory counts distinct values for (from the SDTM data).
-# Evidence was checked on the date in 'checked'; concept-level facts marked 'confirm in Athena' are re-checked
-# against the downloaded vocabulary tables before the OMOP build.
+# Licence evidence was checked on the date in 'checked'; concept-level facts are checked against the downloaded
+# Athena vocabulary (v5.0 29-AUG-26).
 checked: "2026-12-13"
 vocabularies:
   - vocabulary: Gender
@@ -66,10 +66,10 @@ vocabularies:
     pilot_coding: n/a (target vocabulary)
     status: free
     notes: Free in SNOMED International member countries, including the UK. Without MedDRA, PT text must be
-      matched to SNOMED by name and synonym, then reviewed by hand. Assessment scales found in SNOMED CT on
-      tx.fhir.org - ADAS (273269001, score 714360001; not the cognitive subscale (11)), NPI Questionnaire
+      matched to SNOMED by name and synonym, then reviewed by hand. Assessment scales in the Athena SNOMED
+      vocabulary - ADAS (273269001, standard; not the cognitive subscale (11)), NPI Questionnaire
       (1231514008; not NPI-X), Hachinski ischemia score (273499007), MMSE (273617000); nothing for CIBIC+ or
-      DAD (confirm in Athena).
+      DAD.
 
   - vocabulary: LOINC
     used_for: measurement_concept_id for LB, VS and (where they exist) QS instruments
@@ -77,8 +77,8 @@ vocabularies:
     pilot_coding: CDISC CT test codes (LBTESTCD, VSTESTCD); sponsor QSTESTCD; no LBLOINC variable
     status: free
     notes: Lab and vital-sign tests need a manual CDISC-to-LOINC map (specimen, property and method are not
-      all recorded). For the questionnaires, a LOINC 2.83 search on tx.fhir.org found the MMSE (72107-6)
-      but no ADAS-Cog, CIBIC+, NPI-X, DAD or Hachinski codes - missing (confirm in Athena).
+      all recorded). For the questionnaires, the Athena LOINC vocabulary has the MMSE (72107-6) but no
+      ADAS-Cog, CIBIC+, NPI-X, DAD or Hachinski codes.
 
   - vocabulary: UCUM
     used_for: unit_concept_id
@@ -94,8 +94,8 @@ vocabularies:
     status: free
     notes: Xanomeline is an RxNorm Ingredient (RXCUI 2694828, active since the November 2024 RxNorm release,
       added with the oral xanomeline/trospium combination). No transdermal xanomeline product exists in
-      RxNorm, so the patch maps at Ingredient level with route recorded separately (confirm the OMOP
-      concept_id in Athena). Placebo has no RxNorm concept.
+      RxNorm, so the patch maps at Ingredient level (concept 1735454) with route recorded separately.
+      Placebo is also an RxNorm Ingredient (RXCUI 8375, concept 19047135).
     evidence:
       - https://rxnav.nlm.nih.gov/REST/rxcui/2694828/historystatus.json
 
@@ -134,7 +134,9 @@ vocabularies:
     status: free
     notes: In OMOP since the v20240830 release (NCI Metathesaurus CDISC source, 29,018 concepts, all
       non-standard, partial 'Maps to'). The pilot's codelists hold submission values only, so matching is by
-      name, not by C-code. CDISC CT is public via NCI EVS.
+      name, not by C-code. CDISC CT is public via NCI EVS. The vocabulary also lists questionnaire tests (for
+      example ADAS-COG, NPI, DAD, modified Hachinski), all non-standard and with test codes that differ from the
+      pilot's.
     evidence:
       - https://github.com/OHDSI/Vocabulary-v5.0/releases/tag/v20240830_1725004358.000000
 
